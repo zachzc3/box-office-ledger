@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box Office Ledger</title>
+<meta name="claude:search" content="A movie box office tracker that ranks the highest-grossing films of all time, the top 10 films of every year from 2000 to 2025 worldwide and from 2010 in South Korea, India, China and Japan, the all-time charts of major countries, and inflation-adjusted totals. Viewers switch tabs, search titles, and toggle between nominal and inflation-adjusted dollars. It looks like a cinema marquee: a red curtain band over ranked horizontal bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference, a fan's almanac with a newspaper's precision
+   IDEA a cinema marquee and the ledger behind the ticket window
+   PICTURE the ranked list itself, drawn as long marquee bars split domestic / international; a 26-year column chart on the year view
+   COLOUR white ground, velvet red curtain band, popcorn gold accent, warm ink; night is the same theatre with the lights down
+   TYPE Big Shoulders Display (marquee lettering) + Figtree
+   LAYOUT red band: title, tabs, controls; below: one full-width ranked board; phone stacks title, tabs, controls, board */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b0c);--ink:light-dark(#1d1415,#f6ecea);--mut:light-dark(#6e5f60,#b9a6a5);--red:#a3111f;--curtain:light-dark(#a3111f,#5e0a13);--deep:light-dark(#6d0a14,#e2394a);--intl:light-dark(#e98a93,#8c2b35);--gold:#f5b400;--line:light-dark(#eadfdd,#33222390);--panel:light-dark(#fbf5f4,#1d1213)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:-.01em;line-height:1.05}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--curtain);color:#fff;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 38px,rgba(255,255,255,.05) 38px 40px)}
+header .wrap{display:grid;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(40px,6vw,64px);margin:0;font-weight:900;text-transform:uppercase}
+h1 span{color:var(--gold)}
+.lede{margin:4px 0 0;max-width:60ch;color:#ffe3e1;font-size:16px}
+.bulbs{height:10px;background:radial-gradient(circle,var(--gold) 0 3px,transparent 3.5px) 0 0/20px 10px repeat-x;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#1d1415}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.seg button{font:600 15px Figtree,sans-serif;border:0;background:none;color:var(--ink);padding:0 14px;min-height:42px;cursor:pointer}
+#yMkt{flex-wrap:wrap;border-radius:22px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+select,input{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+label.l{font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:8px}
+main .wrap{display:grid;gap:22px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 24px}
+h2{font-size:clamp(32px,4.2vw,46px);margin:0;font-weight:800;text-wrap:balance;max-width:24ch}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0;max-width:70ch}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.board{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:3.2em minmax(0,15em) minmax(0,1fr) max-content;gap:0 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rk{font:800 24px "Big Shoulders Display",Impact,sans-serif;color:var(--mut);text-align:right}
+.row:nth-child(-n+3) .rk{color:var(--red)}
+.t{font-weight:600;line-height:1.25}
+.t small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.bar{height:22px;display:flex;border-radius:3px;overflow:hidden;background:transparent}
+.bar b{display:block;height:100%}
+.bar .d{background:var(--deep)}.bar .i{background:var(--intl)}.bar .s{background:var(--red)}
+.v{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;white-space:nowrap}
+.v small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.est{color:var(--gold);font-weight:800}
+.yr{display:grid;gap:10px}
+.cols{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));align-items:end;gap:3px;height:200px;border-bottom:2px solid var(--ink)}
+.cols button{all:unset;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:end;border-radius:2px}
+.cols button b{display:block;background:var(--intl);border-radius:2px 2px 0 0}
+.cols button:hover b,.cols button:focus-visible b{background:var(--deep)}
+.cols button[aria-pressed=true] b{background:var(--red);box-shadow:0 -4px 0 var(--gold)}
+.cols button:focus-visible{outline:3px solid var(--gold)}
+.ticks{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px;font-size:13px;color:var(--mut);text-align:center}
+.ticks span:not(:nth-child(5n+1)){visibility:hidden}
+.stepper{display:flex;gap:8px;align-items:center}
+.stepper button{font:700 18px Figtree,sans-serif;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;padding:14px 0;border-block:1px solid var(--line)}
+.facts div{font-size:14px;color:var(--mut)}
+.facts b{display:block;font:800 30px "Big Shoulders Display",Impact,sans-serif;color:var(--ink)}
+.empty{padding:30px 0;color:var(--mut)}
+footer{background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer p{margin:0 0 8px;max-width:80ch}
+[hidden]{display:none!important}
+@media(max-width:720px){.row{grid-template-columns:2.2em minmax(0,1fr) max-content}.row .bar{grid-column:2/4;grid-row:2;margin-top:6px;height:14px}.rk{font-size:20px}.cols{height:150px;gap:2px}.ticks{gap:2px}}
+@media(prefers-reduced-motion:no-preference){.bar{animation:grow .6s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Box Office <span>Ledger</span></h1>
+        <p class="lede">The biggest films by worldwide gross, every year’s top 10 since 2000 (South Korea, India, China and Japan since 2010), each major market’s all-time chart, and what the classics earned in today’s money.</p>
+      </div>
+    </div>
+    <div class="bulbs" aria-hidden="true"></div>
+    <nav aria-label="Views">
+      <a href="#all-time" data-v="all-time">All-time</a>
+      <a href="#by-year" data-v="by-year">By year</a>
+      <a href="#by-country" data-v="by-country">By country</a>
+      <a href="#adjusted" data-v="adjusted">Inflation-adjusted</a>
+    </nav>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section id="v-all-time" class="view">
+      <div class="head">
+        <div><h2 id="atTitle">All-time worldwide</h2><p class="note" id="atNote"></p></div>
+        <div class="ctrls">
+          <div class="seg" role="group" aria-label="Gross measure" id="atMetric">
+            <button data-m="ww" aria-pressed="true">Worldwide</button><button data-m="dom" aria-pressed="false">Domestic</button><button data-m="intl" aria-pressed="false">International</button>
+          </div>
+          <div class="seg adjSeg" role="group" aria-label="Dollars"><button data-a="0" aria-pressed="true">Nominal</button><button data-a="1" aria-pressed="false">2025 $</button></div>
+          <label class="l">Show <select id="atN"><option>25</option><option selected>50</option><option>100</option></select></label>
+          <input id="atQ" type="search" placeholder="Search titles" aria-label="Search titles" size="14">
+        </div>
+      </div>
+      <div class="facts" id="atFacts"></div>
+      <div class="legend"><span><i style="background:var(--deep)"></i>Domestic (US &amp; Canada)</span><span><i style="background:var(--intl)"></i>International</span><span><span class="est">~</span> estimate, still in release or sources vary</span></div>
+      <ol class="board" id="atBoard"></ol>
+    </section>
+
+    <section id="v-by-year" class="view" hidden>
+      <div class="head">
+        <div><h2 id="yrTitle"></h2><p class="note" id="yrNote"></p></div>
+        <div class="ctrls">
+          <div class="seg" role="group" aria-label="Market" id="yMkt"><button data-k="ww" aria-pressed="true">Worldwide</button><button data-k="kr" aria-pressed="false">South Korea</button><button data-k="in" aria-pressed="false">India</button><button data-k="cn" aria-pressed="false">China</button><button data-k="jp" aria-pressed="false">Japan</button></div>
+          <div class="seg adjSeg" id="yAdj" role="group" aria-label="Dollars"><button data-a="0" aria-pressed="true">Nominal</button><button data-a="1" aria-pressed="false">2025 $</button></div>
+          <div class="stepper"><button id="yPrev" aria-label="Previous year">‹</button><select id="ySel" aria-label="Year"></select><button id="yNext" aria-label="Next year">›</button></div>
+        </div>
+      </div>
+      <div class="yr"><div class="cols" id="yCols"></div><div class="ticks" id="yTicks" aria-hidden="true"></div></div>
+      <div class="legend" id="yLeg"><span><i style="background:var(--deep)"></i>Domestic (US &amp; Canada)</span><span><i style="background:var(--intl)"></i>International</span></div>
+      <ol class="board" id="yrBoard"></ol>
+    </section>
+
+    <section id="v-by-country" class="view" hidden>
+      <div class="head">
+        <div><h2 id="ctTitle"></h2><p class="note" id="ctNote"></p></div>
+      </div>
+      <div class="chips" id="ctChips" role="group" aria-label="Country"></div>
+      <ol class="board" id="ctBoard"></ol>
+    </section>
+
+    <section id="v-adjusted" class="view" hidden>
+      <div class="head">
+        <div><h2>Gone with the Wind still sold the most tickets</h2><p class="note">US &amp; Canada. Estimated tickets sold × an average ticket price, so films from every decade compete on equal terms. Gold tick marks the nominal gross.</p></div>
+        <div class="ctrls"><label class="l">Avg ticket $ <input id="tix" type="number" min="1" max="40" step="0.01" value="11.31" style="width:6.5em"></label></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Adjusted gross</span><span><i style="background:var(--gold)"></i>Nominal gross</span></div>
+      <ol class="board" id="adjBoard"></ol>
+    </section>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Figures are lifetime grosses in millions of US dollars, including re-releases, compiled from public trackers (Box Office Mojo, The Numbers, Maoyan, Kogyo Tsushin, KOBIS, CNC, Canacine, Ancine, InsideKino, Numero, ICAA, Cinetel, Russian Film Fund) as known to late 2025. Late-2025 releases are marked ~ and may still be rising. Treat everything as approximate.</p>
+    <p>“2025 $” adjusts each film’s total by US consumer prices from its release year. Because lifetime totals include later re-releases, this slightly overstates older hits. The inflation-adjusted tab uses estimated admissions instead.</p>
+  </div>
+</footer>
+
+<script>
+{
+/* title|year|worldwide $M|domestic $M|~ for estimate */
+const RAW=`Avatar|2009|2923|785
+Avengers: Endgame|2019|2799|858
+Avatar: The Way of Water|2022|2320|684
+Titanic|1997|2264|674
+Ne Zha 2|2025|2200|21|~
+Star Wars: The Force Awakens|2015|2068|936
+Avengers: Infinity War|2018|2052|679
+Spider-Man: No Way Home|2021|1922|814
+Zootopia 2|2025|1700|410|~
+Inside Out 2|2024|1699|653
+Jurassic World|2015|1671|653
+The Lion King|2019|1657|543
+The Avengers|2012|1521|623
+Furious 7|2015|1515|353
+Top Gun: Maverick|2022|1496|719
+Frozen II|2019|1453|477
+Barbie|2023|1446|636
+Avengers: Age of Ultron|2015|1405|459
+Avatar: Fire and Ash|2025|1400|390|~
+The Super Mario Bros. Movie|2023|1362|574
+Black Panther|2018|1349|700
+Harry Potter and the Deathly Hallows – Part 2|2011|1342|381
+Deadpool & Wolverine|2024|1338|637
+Star Wars: The Last Jedi|2017|1334|620
+Jurassic World: Fallen Kingdom|2018|1310|418
+Frozen|2013|1290|401
+Beauty and the Beast|2017|1266|504
+Incredibles 2|2018|1243|609
+The Fate of the Furious|2017|1236|226
+Iron Man 3|2013|1215|409
+Minions|2015|1159|336
+Captain America: Civil War|2016|1153|408
+Aquaman|2018|1152|335
+The Lord of the Rings: The Return of the King|2003|1138|381
+Spider-Man: Far From Home|2019|1132|391
+Captain Marvel|2019|1131|426
+Transformers: Dark of the Moon|2011|1124|352
+Skyfall|2012|1109|304
+Jurassic Park|1993|1058|407
+Transformers: Age of Extinction|2014|1104|245
+The Dark Knight Rises|2012|1081|448
+Joker|2019|1079|335
+Star Wars: The Rise of Skywalker|2019|1077|515
+Toy Story 4|2019|1073|434
+Toy Story 3|2010|1067|415
+Pirates of the Caribbean: Dead Man's Chest|2006|1066|423
+Moana 2|2024|1059|460
+Rogue One: A Star Wars Story|2016|1056|532
+Aladdin|2019|1051|356
+Pirates of the Caribbean: On Stranger Tides|2011|1046|241
+Lilo & Stitch|2025|1038|423
+Finding Dory|2016|1029|486
+Star Wars: Episode I – The Phantom Menace|1999|1027|487
+Alice in Wonderland|2010|1025|334
+Zootopia|2016|1025|341
+Harry Potter and the Philosopher's Stone|2001|1024|318
+The Hobbit: An Unexpected Journey|2012|1017|303
+The Dark Knight|2008|1006|534
+Jurassic World Dominion|2022|1004|376
+Despicable Me 3|2017|1035|265
+The Lion King|1994|968|423
+Despicable Me 4|2024|969|361
+The Jungle Book|2016|967|364
+Jumanji: Welcome to the Jungle|2017|962|405
+The Hobbit: The Battle of the Five Armies|2014|962|255
+Pirates of the Caribbean: At World's End|2007|961|309
+The Hobbit: The Desolation of Smaug|2013|959|258
+A Minecraft Movie|2025|958|424
+Doctor Strange in the Multiverse of Madness|2022|955|411
+Harry Potter and the Order of the Phoenix|2007|942|292
+Finding Nemo|2003|941|380
+Minions: The Rise of Gru|2022|940|370
+The Lord of the Rings: The Two Towers|2002|938|342
+Harry Potter and the Half-Blood Prince|2009|934|302
+Shrek 2|2004|932|441
+The Battle at Lake Changjin|2021|913|0
+Bohemian Rhapsody|2018|911|217
+Harry Potter and the Chamber of Secrets|2002|879|262
+Harry Potter and the Goblet of Fire|2005|896|290
+Spider-Man 3|2007|895|337
+Ice Age: Dawn of the Dinosaurs|2009|887|197
+The Lord of the Rings: The Fellowship of the Ring|2001|888|315
+Spider-Man: Homecoming|2017|880|334
+Spectre|2015|880|200
+Ice Age: Continental Drift|2012|877|161
+The Secret Life of Pets|2016|875|368
+Batman v Superman: Dawn of Justice|2016|874|330
+Wolf Warrior 2|2017|870|3
+Jurassic World Rebirth|2025|869|339
+Star Wars: Episode III – Revenge of the Sith|2005|868|380
+The Hunger Games: Catching Fire|2013|865|425
+Guardians of the Galaxy Vol. 2|2017|864|390
+Black Panther: Wakanda Forever|2022|859|453
+Inside Out|2015|858|356
+Venom|2018|856|213
+Thor: Ragnarok|2017|855|315
+Guardians of the Galaxy Vol. 3|2023|846|359
+Inception|2010|837|292
+Transformers: Revenge of the Fallen|2009|836|402
+The Twilight Saga: Breaking Dawn – Part 2|2012|830|292
+Spider-Man|2002|825|407
+Hi, Mom|2021|822|0
+Wonder Woman|2017|822|412
+Independence Day|1996|817|306
+Fantastic Beasts and Where to Find Them|2016|814|234
+Shrek the Third|2007|813|323
+Jumanji: The Next Level|2019|801|320
+Harry Potter and the Prisoner of Azkaban|2004|797|250
+Mission: Impossible – Fallout|2018|792|220
+Indiana Jones and the Kingdom of the Crystal Skull|2008|791|317
+2012|2009|791|166
+Fast & Furious 6|2013|789|239
+Spider-Man 2|2004|789|373
+Deadpool 2|2018|786|325
+Deadpool|2016|782|363
+Demon Slayer: Infinity Castle|2025|780|134|~
+No Time to Die|2021|774|161
+Guardians of the Galaxy|2014|773|333
+The Batman|2022|772|369
+Thor: Love and Thunder|2022|761|343
+The Da Vinci Code|2006|760|218
+Maleficent|2014|758|241
+The Amazing Spider-Man|2012|758|262
+Wicked|2024|756|473
+The Hunger Games: Mockingjay – Part 1|2014|755|337
+Shrek Forever After|2010|753|238
+X-Men: Days of Future Past|2014|746|234
+The Chronicles of Narnia: The Lion, the Witch and the Wardrobe|2005|745|292
+Monsters University|2013|744|268
+The Matrix Reloaded|2003|742|281
+Madagascar 3: Europe's Most Wanted|2012|747|216
+Suicide Squad|2016|747|325
+Up|2009|735|293
+Interstellar|2014|731|203|~
+F9|2021|726|173
+Gravity|2013|723|274
+Mufasa: The Lion King|2024|722|254
+Dune: Part Two|2024|714|282
+Captain America: The Winter Soldier|2014|714|260
+The Twilight Saga: Breaking Dawn – Part 1|2011|712|281
+Dawn of the Planet of the Apes|2014|711|209
+The Amazing Spider-Man 2|2014|709|203
+Transformers|2007|709|319
+The Twilight Saga: New Moon|2009|709|297
+Fast X|2023|705|146
+The Twilight Saga: Eclipse|2010|698|300
+The Hunger Games|2012|695|408
+Mission: Impossible – Ghost Protocol|2011|695|209
+Spider-Man: Across the Spider-Verse|2023|691|381
+Detective Chinatown 3|2021|686|0
+Mission: Impossible – Rogue Nation|2015|682|195
+Forrest Gump|1994|678|330
+Full River Red|2023|673|0
+The Sixth Sense|1999|672|293
+Man of Steel|2013|670|291
+Kung Fu Panda 2|2011|665|165
+Ice Age: The Meltdown|2006|660|195
+Fantastic Beasts: The Crimes of Grindelwald|2018|655|160
+Pirates of the Caribbean: The Curse of the Black Pearl|2003|654|305
+Men in Black 3|2012|654|179
+The Hunger Games: Mockingjay – Part 2|2015|653|281
+Star Wars: Episode II – Attack of the Clones|2002|653|302
+Thor: The Dark World|2013|645|206
+How to Train Your Dragon|2025|636|263
+Kung Fu Panda|2008|632|215
+F1|2025|631|189
+Hancock|2008|630|228
+The Martian|2015|630|228
+The Battle at Lake Changjin II|2022|626|0
+Fast Five|2011|626|210
+Iron Man 2|2010|624|312
+Ratatouille|2007|624|206
+The Lost World: Jurassic Park|1997|618|229
+Superman|2025|616|354
+Casino Royale|2006|616|167
+The Passion of the Christ|2004|612|370
+Mamma Mia!|2008|611|144
+The Wandering Earth 2|2023|604|0
+War of the Worlds|2005|604|234
+Madagascar: Escape 2 Africa|2008|604|180
+Mission: Impossible – The Final Reckoning|2025|598|197
+Quantum of Solace|2008|590|169
+Men in Black|1997|589|251
+The Hangover Part II|2011|587|254
+Iron Man|2008|585|318
+I Am Legend|2007|585|256
+Monsters, Inc.|2001|579|290
+Godzilla x Kong: The New Empire|2024|572|196
+Mission: Impossible – Dead Reckoning Part One|2023|571|173
+The Little Mermaid|2023|570|298
+Night at the Museum|2006|574|250
+The Smurfs|2011|563|143
+Cars 2|2011|560|191
+King Kong|2005|556|218
+Armageddon|1998|553|202
+The Day After Tomorrow|2004|552|187
+Mission: Impossible 2|2000|546|215
+Despicable Me|2010|543|251
+Madagascar|2005|542|193
+The Simpsons Movie|2007|536|183
+Sherlock Holmes|2009|524|209
+Meet the Fockers|2004|522|279
+Fantastic Four: First Steps|2025|521|274
+WALL-E|2008|521|224
+Terminator 2: Judgment Day|1991|520|205
+Demon Slayer: Mugen Train|2020|507|49
+Venom: Let There Be Carnage|2021|507|214
+Ghost|1990|505|218
+Aladdin|1992|504|217
+Troy|2004|497|133
+How to Train Your Dragon|2010|495|217
+Twister|1996|494|242
+Bruce Almighty|2003|484|243
+Shrek|2001|488|268
+Angels & Demons|2009|486|133
+Puss in Boots: The Last Wish|2022|485|186
+YOLO|2024|479|1
+Venom: The Last Dance|2024|478|139
+Home Alone|1990|476|285
+Pegasus 2|2024|467|0
+Godzilla vs. Kong|2021|470|100
+The Hangover|2009|469|277
+Gladiator|2000|465|187
+Pretty Woman|1990|463|178
+Cars|2006|462|244
+The Eight Hundred|2020|461|0
+X-Men: The Last Stand|2006|459|234
+Mission: Impossible|1996|457|181
+National Treasure: Book of Secrets|2007|457|220
+300|2007|456|211
+The Last Samurai|2003|455|111
+Ocean's Eleven|2001|451|183
+Pearl Harbor|2001|449|198
+Men in Black II|2002|441|190
+The Mummy Returns|2001|435|202
+Dune|2021|434|108
+Terminator 3: Rise of the Machines|2003|433|150
+Die Another Day|2002|432|161
+Shang-Chi and the Legend of the Ten Rings|2021|432|225
+Cast Away|2000|429|233
+The Matrix Revolutions|2003|427|139
+Bad Boys for Life|2020|426|206
+My People, My Homeland|2020|422|0
+The Chronicles of Narnia: Prince Caspian|2008|420|142
+Signs|2002|408|228
+X2|2003|407|215
+Mission: Impossible III|2006|398|134
+Superman Returns|2006|391|200
+Happy Feet|2006|384|198
+Ice Age|2002|383|176
+What Women Want|2000|374|183
+Hitch|2005|368|179
+Batman Begins|2005|373|206
+Shark Tale|2004|367|161
+Tenet|2020|365|58
+My Big Fat Greek Wedding|2002|369|241
+Jurassic Park III|2001|369|181
+Planet of the Apes|2001|362|180
+Minority Report|2002|358|132
+Hannibal|2001|352|165
+Dinosaur|2000|350|138
+How the Grinch Stole Christmas|2000|345|260
+Meet the Parents|2000|330|166
+The Perfect Storm|2000|328|182
+Sonic the Hedgehog|2020|320|146
+X-Men|2000|296|157
+Scary Movie|2000|278|157
+Dolittle|2020|245|77
+Jiang Ziya|2020|240|0
+A Little Red Flower|2020|216|0
+Birds of Prey|2020|205|84
+Oppenheimer|2023|976|330
+Harry Potter and the Deathly Hallows – Part 1|2010|977|296
+Despicable Me 2|2013|971|368
+The Incredibles|2004|631|261
+Tangled|2010|592|201
+Mr. & Mrs. Smith|2005|487|186
+Charlie and the Chocolate Factory|2005|475|206
+National Treasure|2004|347|173
+Bad Boys II|2003|273|138`;
+const F=RAW.trim().split('\n').map(l=>{const[t,y,w,d,e]=l.split('|');return{t,y:+y,ww:+w,dom:+d,intl:+w-+d,est:!!e}});
+const CPI={1990:130.7,1991:136.2,1992:140.3,1993:144.5,1994:148.2,1995:152.4,1996:156.9,1997:160.5,1998:163,1999:166.6,2000:172.2,2001:177.1,2002:179.9,2003:184,2004:188.9,2005:195.3,2006:201.6,2007:207.3,2008:215.3,2009:214.5,2010:218.1,2011:224.9,2012:229.6,2013:233,2014:236.7,2015:237,2016:240,2017:245.1,2018:251.1,2019:255.7,2020:258.8,2021:271,2022:292.7,2023:304.7,2024:313.7,2025:322.2};
+const adjF=y=>CPI[2025]/CPI[y];
+/* local-market all-time charts: [title, year, value, estimate?] */
+const C=[
+ {id:'us',name:'US & Canada',unit:'$M',pre:'$',suf:'M',note:'Domestic gross in US dollars, millions.',rows:[['Star Wars: The Force Awakens',2015,936],['Avengers: Endgame',2019,858],['Spider-Man: No Way Home',2021,814],['Avatar',2009,785],['Top Gun: Maverick',2022,719],['Black Panther',2018,700],['Avatar: The Way of Water',2022,684],['Avengers: Infinity War',2018,679],['Titanic',1997,674],['Jurassic World',2015,653]]},
+ {id:'cn',name:'China',pre:'¥',suf:'bn',dec:2,note:'Gross in Chinese yuan, billions (Maoyan). Local films dominate: only two Hollywood titles make the top 10.',rows:[['Ne Zha 2',2025,15.44],['The Battle at Lake Changjin',2021,5.78],['Wolf Warrior 2',2017,5.69],['Hi, Mom',2021,5.41],['Ne Zha',2019,5.04],['The Wandering Earth',2019,4.69],['Full River Red',2023,4.54],['Detective Chinatown 3',2021,4.52],['Zootopia 2',2025,4.4,1],['Avengers: Endgame',2019,4.25]]},
+ {id:'jp',name:'Japan',pre:'¥',suf:'bn',dec:1,note:'Gross in Japanese yen, billions. Anime holds six of the ten places.',rows:[['Demon Slayer: Mugen Train',2020,40.75],['Demon Slayer: Infinity Castle',2025,38,1],['Spirited Away',2001,31.68],['Titanic',1997,27.77],['Frozen',2014,25.5],['Your Name',2016,25.17],['One Piece Film: Red',2022,20.34],['Harry Potter and the Philosopher’s Stone',2001,20.3],['Princess Mononoke',1997,20.18],['Howl’s Moving Castle',2004,19.6]]},
+ {id:'kr',name:'South Korea',pre:'',suf:'M',dec:2,unit:'admissions',note:'Korea ranks films by tickets sold (KOBIS), shown in millions of admissions.',rows:[['The Admiral: Roaring Currents',2014,17.61],['Extreme Job',2019,16.26],['Along with the Gods: The Two Worlds',2017,14.41],['Ode to My Father',2014,14.26],['Avengers: Endgame',2019,13.93],['Avatar',2009,13.62],['Veteran',2015,13.41],['Frozen II',2019,13.37],['12.12: The Day',2023,13.13],['The Host',2006,13.01]]},
+ {id:'in',name:'India',pre:'₹',suf:' cr',dec:0,note:'Worldwide gross of Indian films in rupees, crore (1 crore = 10 million). Trade sources disagree, so read these as rounded estimates.',rows:[['Dangal',2016,2070],['Baahubali 2: The Conclusion',2017,1810],['Pushpa 2: The Rule',2024,1742],['RRR',2022,1300],['K.G.F: Chapter 2',2022,1215],['Jawan',2023,1160],['Pathaan',2023,1050],['Kalki 2898 AD',2024,1042],['Secret Superstar',2017,966],['Bajrangi Bhaijaan',2015,922]].map(r=>[...r,1])},
+ {id:'uk',name:'UK & Ireland',pre:'£',suf:'M',dec:1,note:'Gross in pounds sterling, millions. Bond films take three of the top five.',rows:[['Star Wars: The Force Awakens',2015,123.2],['Skyfall',2012,103.2],['No Time to Die',2021,96.6],['Barbie',2023,95.7],['Spectre',2015,95.2],['Avatar',2009,94],['Avengers: Endgame',2019,88.7],['Titanic',1997,80.4],['Spider-Man: No Way Home',2021,79,1],['The Lion King',2019,76.5]]},
+ {id:'fr',name:'France',pre:'',suf:'M',dec:2,unit:'admissions',note:'France ranks films by tickets sold (CNC), shown in millions of admissions, across all release years.',rows:[['Titanic',1998,21.77],['Welcome to the Sticks',2008,20.49],['The Intouchables',2011,19.49],['Snow White and the Seven Dwarfs',1938,18.37,1],['La Grande Vadrouille',1966,17.27],['Gone with the Wind',1950,16.72],['The Jungle Book',1968,15.29,1],['Once Upon a Time in the West',1969,14.86,1],['Avatar',2009,14.77],['One Hundred and One Dalmatians',1961,14.66,1]]},
+ {id:'de',name:'Germany',pre:'',suf:'M',dec:1,unit:'admissions',note:'Germany ranks films by tickets sold, shown in millions of admissions since the late 1960s. Older and pre-reunification figures vary by source.',rows:[['The Jungle Book',1968,27.3,1],['Titanic',1998,18.8],['Otto – Der Film',1985,14.5,1],['Harry Potter and the Philosopher’s Stone',2001,12.6],['Der Schuh des Manitu',2001,11.7],['The Lord of the Rings: The Fellowship of the Ring',2001,11.6,1],['Avatar',2009,11.3,1],['The Lion King',1994,10.8,1],['The Lord of the Rings: The Two Towers',2002,10.6,1],['Harry Potter and the Chamber of Secrets',2002,9.6,1]]},
+ {id:'mx',name:'Mexico',pre:'',suf:'M',dec:1,unit:'admissions',note:'Mexico ranks films by tickets sold (Canacine), shown in millions of admissions. Pixar’s Coco, set in Mexico, sits among the Marvel hits. These are rounded estimates.',rows:[['Avengers: Endgame',2019,23.6],['Coco',2017,23.2],['Inside Out 2',2024,23],['Avengers: Infinity War',2018,19.6],['Spider-Man: No Way Home',2021,19.4],['Toy Story 4',2019,18.8],['The Super Mario Bros. Movie',2023,17.4],['Despicable Me 4',2024,16.4],['The Lion King',2019,16.1],['Moana 2',2024,15.4]].map(r=>[...r,1])},
+ {id:'br',name:'Brazil',pre:'',suf:'M',dec:1,unit:'admissions',note:'Brazil ranks films by tickets sold (Ancine), shown in millions of admissions. Three Brazilian films make the top 10. These are rounded estimates.',rows:[['Avengers: Endgame',2019,19.7],['The Lion King',2019,16.2],['Titanic',1998,16],['Spider-Man: No Way Home',2021,15.7],['Avengers: Infinity War',2018,14.6],['Inside Out 2',2024,14.4],['Os Dez Mandamentos',2016,11.3],['Tropa de Elite 2',2010,11.1],['Dona Flor e Seus Dois Maridos',1976,10.7],['Avatar',2009,9.1]].map(r=>[...r,1])},
+ {id:'au',name:'Australia',pre:'A$',suf:'M',dec:1,note:'Gross in Australian dollars, millions. Avatar leads by a wide margin.',rows:[['Avatar',2009,115.6],['Barbie',2023,89.9,1],['Avengers: Endgame',2019,86],['Star Wars: The Force Awakens',2015,85.1,1],['Avatar: The Way of Water',2022,80,1],['Top Gun: Maverick',2022,77,1],['Avengers: Infinity War',2018,70,1],['Spider-Man: No Way Home',2021,69,1],['Bohemian Rhapsody',2018,66,1],['Jurassic World',2015,62,1]]},
+ {id:'es',name:'Spain',pre:'€',suf:'M',dec:1,note:'Gross in euros, millions. Basque-Andalusian comedy Ocho apellidos vascos is the only local film near the top. Older totals converted from pesetas.',rows:[['Avatar',2009,77,1],['Ocho apellidos vascos',2014,56.2],['Titanic',1998,45,1],['Lo imposible',2012,42.4],['Avatar: The Way of Water',2022,37,1],['Ocho apellidos catalanes',2015,36.1],['Jurassic World',2015,35,1],['Inside Out 2',2024,35,1],['Shrek 2',2004,34,1],['Avengers: Endgame',2019,33,1]]},
+ {id:'it',name:'Italy',pre:'€',suf:'M',dec:1,note:'Gross in euros, millions (Cinetel). Comedian Checco Zalone has four of the top ten. Older totals converted from lire.',rows:[['Avatar',2009,65.7],['Quo vado?',2016,65.3],['Titanic',1998,54,1],['Sole a catinelle',2013,51.9],['Inside Out 2',2024,46.6,1],['Tolo Tolo',2020,46.2],['Che bella giornata',2011,43.5],['There’s Still Tomorrow',2023,36.6,1],['Life Is Beautiful',1997,31.2,1],['Benvenuti al Sud',2010,29.9]]},
+ {id:'ru',name:'Russia',pre:'₽',suf:'bn',dec:2,note:'Gross in rubles, billions. Hollywood studios stopped releasing in Russia in 2022, so recent local films top a chart inflated by rising ticket prices.',rows:[['Cheburashka',2023,6.94],['Kholop',2019,3.07],['Going Vertical',2017,3.03],['Avatar',2009,2.9,1],['Avengers: Endgame',2019,2.7,1],['The Lion King',2019,2.6,1],['T-34',2019,2.31],['The Master and Margarita',2024,2.3,1],['The Bremen Town Musicians',2024,2.2,1],['Kholop 2',2023,2,1]]}
+];
+/* yearly top 10 by market: year|title|value|~ */
+const MKRAW={
+kr:`2010|The Man from Nowhere|6.28
+2010|Inception|5.92
+2010|Secret Reunion|5.46
+2010|Iron Man 2|4.43
+2010|Harry Potter and the Deathly Hallows – Part 1|4.3|~
+2010|71: Into the Fire|3.36
+2010|Harmony|3.03
+2010|Hello Ghost|3.01
+2010|The Unjust|2.73
+2010|Toy Story 3|2.4|~
+2011|Transformers: Dark of the Moon|7.78
+2011|Mission: Impossible – Ghost Protocol|7.57
+2011|War of the Arrows|7.47
+2011|Sunny|7.36
+2011|Punch|5.31
+2011|Kung Fu Panda 2|5.06
+2011|Detective K|4.79
+2011|Silenced|4.66
+2011|Harry Potter and the Deathly Hallows – Part 2|4.4|~
+2011|The Front Line|2.94
+2012|The Thieves|12.98
+2012|Masquerade|12.32
+2012|The Avengers|7.07
+2012|The Dark Knight Rises|6.39
+2012|The Tower|5.18
+2012|The Amazing Spider-Man|4.85
+2012|Nameless Gangster|4.69
+2012|All About My Wife|4.6
+2012|Deranged|4.51
+2012|Architecture 101|4.11
+2013|Miracle in Cell No. 7|12.81
+2013|The Attorney|11.37
+2013|Snowpiercer|9.35
+2013|The Face Reader|9.13
+2013|Iron Man 3|9
+2013|The Berlin File|7.16
+2013|Secretly, Greatly|6.95
+2013|Hide and Seek|5.6
+2013|The Terror Live|5.58
+2013|Cold Eyes|5.51
+2014|The Admiral: Roaring Currents|17.61
+2014|Ode to My Father|14.26
+2014|Frozen|10.3
+2014|Interstellar|10.27
+2014|The Pirates|8.66
+2014|Miss Granny|8.65
+2014|Transformers: Age of Extinction|5.3|~
+2014|My Love, Don't Cross That River|4.8
+2014|Kundo: Age of the Rampant|4.77
+2014|X-Men: Days of Future Past|4.3|~
+2015|Veteran|13.41
+2015|Assassination|12.7
+2015|Avengers: Age of Ultron|10.49
+2015|The Himalayas|7.76
+2015|Inside Men|7.07
+2015|The Throne|6.25
+2015|Kingsman: The Secret Service|6.13
+2015|Mission: Impossible – Rogue Nation|6.12
+2015|Northern Limit Line|6.04
+2015|Jurassic World|5.55
+2016|Train to Busan|11.57
+2016|A Violent Prosecutor|9.71
+2016|Captain America: Civil War|8.68
+2016|The Age of Shadows|7.5
+2016|Master|7.15
+2016|Tunnel|7.12
+2016|Operation Chromite|7.05
+2016|Luck Key|6.98
+2016|The Wailing|6.88
+2016|Doctor Strange|5.45
+2017|Along with the Gods: The Two Worlds|14.41
+2017|A Taxi Driver|12.19
+2017|Confidential Assignment|7.82
+2017|Spider-Man: Homecoming|7.26
+2017|1987: When the Day Comes|7.23
+2017|The Outlaws|6.88
+2017|The Battleship Island|6.59
+2017|Midnight Runners|5.65
+2017|The King|5.32
+2017|Thor: Ragnarok|4.85
+2018|Along with the Gods: The Last 49 Days|12.27
+2018|Avengers: Infinity War|11.21
+2018|Bohemian Rhapsody|9.95
+2018|Mission: Impossible – Fallout|6.58
+2018|Jurassic World: Fallen Kingdom|5.66
+2018|The Great Battle|5.44
+2018|Ant-Man and the Wasp|5.44
+2018|Black Panther|5.4
+2018|Intimate Strangers|5.29
+2018|Believer|5.06
+2019|Extreme Job|16.26
+2019|Avengers: Endgame|13.93
+2019|Frozen II|13.37
+2019|Aladdin|12.55
+2019|Parasite|10.31
+2019|Exit|9.42
+2019|Ashfall|8.25
+2019|Spider-Man: Far From Home|8.02
+2019|Captain Marvel|5.8
+2019|Joker|5.25
+2020|The Man Standing Next|4.75
+2020|Deliver Us from Evil|4.35
+2020|Peninsula|3.81
+2020|Hitman: Agent Jun|2.4
+2020|Tenet|1.99
+2020|Pawn|1.81
+2020|Steel Rain 2|1.8
+2020|Honest Candidate|1.52
+2020|Okay! Madam|1.4|~
+2020|Bad Boys for Life|1.2|~
+2021|Spider-Man: No Way Home|7.55
+2021|Escape from Mogadishu|3.61
+2021|Eternals|3.05
+2021|Black Widow|2.96
+2021|F9|2.29
+2021|Venom: Let There Be Carnage|2.12
+2021|Soul|2.03
+2021|Shang-Chi and the Legend of the Ten Rings|1.73
+2021|Hostage: Missing Celebrity|1.63
+2021|Miracle: Letters to the President|1.17
+2022|The Roundup|12.69
+2022|Avatar: The Way of Water|10.8
+2022|Top Gun: Maverick|8.18
+2022|Hansan: Rising Dragon|7.26
+2022|Confidential Assignment 2|6.98
+2022|Doctor Strange in the Multiverse of Madness|5.88
+2022|Hunt|4.35
+2022|Hero|3.27
+2022|Jurassic World Dominion|2.82
+2022|Black Panther: Wakanda Forever|2.1
+2023|12.12: The Day|13.13
+2023|The Roundup: No Way Out|10.68
+2023|Elemental|7.24
+2023|Suzume|5.57
+2023|Smugglers|5.14
+2023|The First Slam Dunk|4.75
+2023|Noryang: Deadly Sea|4.57
+2023|Guardians of the Galaxy Vol. 3|4.21
+2023|Mission: Impossible – Dead Reckoning Part One|4.03
+2023|Concrete Utopia|3.84
+2024|Exhuma|11.91
+2024|The Roundup: Punishment|11.5
+2024|Inside Out 2|8.79
+2024|I, the Executioner|7.52
+2024|Harbin|4.9|~
+2024|Pilot|4.71
+2024|Wonka|3.53|~
+2024|Moana 2|3.4|~
+2024|Deadpool & Wolverine|1.95|~
+2024|Hijack 1971|1.77
+2025|Zootopia 2|8|~
+2025|My Daughter Is a Zombie|5.6|~
+2025|Demon Slayer: Infinity Castle|5.6|~
+2025|F1|5.2|~
+2025|Avatar: Fire and Ash|4|~
+2025|Mission: Impossible – The Final Reckoning|3.4|~
+2025|Yadang: The Snitch|3.4|~
+2025|Boss|2.4|~
+2025|Jurassic World Rebirth|2|~
+2025|No Other Choice|2|~`,
+in:`2010|Enthiran|290
+2010|My Name Is Khan|223
+2010|Dabangg|219
+2010|Golmaal 3|165
+2010|Raajneeti|143
+2010|Housefull|114
+2010|Tees Maar Khan|109
+2010|Once Upon a Time in Mumbaai|85
+2010|Action Replayy|80
+2010|Raavan|76
+2011|Bodyguard|253
+2011|Ra.One|207
+2011|Don 2|207
+2011|Ready|184
+2011|Zindagi Na Milegi Dobara|153
+2011|Singham|141
+2011|Mankatha|125
+2011|7aum Arivu|115
+2011|Rockstar|108
+2011|Delhi Belly|92
+2012|Ek Tha Tiger|334
+2012|Dabangg 2|253
+2012|Jab Tak Hai Jaan|236
+2012|Rowdy Rathore|203
+2012|Agneepath|193
+2012|Housefull 2|186
+2012|Barfi!|175
+2012|Bol Bachchan|165
+2012|Son of Sardaar|161
+2012|Thuppakki|125
+2013|Dhoom 3|556
+2013|Chennai Express|423
+2013|Krrish 3|393
+2013|Yeh Jawaani Hai Deewani|319
+2013|Goliyon Ki Raasleela Ram-Leela|220
+2013|Attarintiki Daredi|187
+2013|Bhaag Milkha Bhaag|164
+2013|Race 2|162
+2013|Grand Masti|135
+2013|Aashiqui 2|110
+2014|PK|769
+2014|Happy New Year|383
+2014|Kick|377
+2014|Bang Bang!|340
+2014|Singham Returns|219
+2014|Holiday|179
+2014|2 States|175
+2014|Ek Villain|170
+2014|Lingaa|155
+2014|Kaththi|130
+2015|Bajrangi Bhaijaan|922
+2015|Baahubali: The Beginning|650
+2015|Prem Ratan Dhan Payo|432
+2015|Dilwale|377
+2015|Bajirao Mastani|356
+2015|Tanu Weds Manu Returns|255
+2015|I|240
+2015|Srimanthudu|200
+2015|Welcome Back|168
+2015|ABCD 2|157
+2016|Dangal|2070
+2016|Sultan|623
+2016|Kabali|305
+2016|Ae Dil Hai Mushkil|239
+2016|M.S. Dhoni: The Untold Story|216
+2016|Rustom|216
+2016|Housefull 3|189
+2016|Airlift|186
+2016|Pulimurugan|152
+2016|Theri|150
+2017|Baahubali 2: The Conclusion|1810
+2017|Secret Superstar|966
+2017|Tiger Zinda Hai|565
+2017|Hindi Medium|322
+2017|Golmaal Again|311
+2017|Toilet: Ek Prem Katha|311
+2017|Raees|281
+2017|Mersal|260
+2017|Judwaa 2|229
+2017|Badrinath Ki Dulhania|200
+2018|2.0|655
+2018|Sanju|586
+2018|Padmaavat|585
+2018|Andhadhun|456
+2018|Simmba|400
+2018|Thugs of Hindostan|335
+2018|Race 3|300
+2018|Baaghi 2|253
+2018|K.G.F: Chapter 1|250
+2018|Raazi|195
+2019|War|475
+2019|Saaho|439
+2019|Kabir Singh|379
+2019|Uri: The Surgical Strike|342
+2019|Bharat|325
+2019|Good Newwz|318
+2019|Bigil|300
+2019|Housefull 4|296
+2019|Mission Mangal|290
+2019|Sye Raa Narasimha Reddy|240
+2020|Tanhaji|368
+2020|Ala Vaikunthapurramuloo|262
+2020|Sarileru Neekevvaru|260
+2020|Darbar|250
+2020|Baaghi 3|137
+2020|Street Dancer 3D|97
+2020|Malang|90
+2020|Shubh Mangal Zyada Saavdhan|86
+2020|Bheeshma|60
+2020|Thappad|44
+2021|Pushpa: The Rise|365
+2021|Master|300
+2021|Sooryavanshi|294
+2021|Annaatthe|240
+2021|83|193
+2021|Akhanda|150
+2021|Maanaadu|117
+2021|Doctor|100
+2021|Uppena|90
+2021|Jathi Ratnalu|70
+2022|RRR|1300
+2022|K.G.F: Chapter 2|1215
+2022|Ponniyin Selvan: I|490
+2022|Brahmastra: Part One – Shiva|431
+2022|Vikram|430
+2022|Kantara|400
+2022|Drishyam 2|345
+2022|The Kashmir Files|341
+2022|Beast|250
+2022|Valimai|230
+2023|Jawan|1160
+2023|Pathaan|1050
+2023|Animal|917
+2023|Gadar 2|686
+2023|Salaar: Part 1 – Ceasefire|618
+2023|Leo|605
+2023|Jailer|605
+2023|Dunki|470
+2023|Tiger 3|466
+2023|Rocky Aur Rani Kii Prem Kahaani|355
+2024|Pushpa 2: The Rule|1742
+2024|Kalki 2898 AD|1042
+2024|Stree 2|875
+2024|The Greatest of All Time|455
+2024|Bhool Bhulaiyaa 3|417
+2024|Devara: Part 1|400
+2024|Singham Again|389
+2024|Fighter|337
+2024|Amaran|335
+2024|Hanu-Man|300
+2025|Dhurandhar|1000|~
+2025|Kantara: Chapter 1|850|~
+2025|Chhaava|808|~
+2025|Saiyaara|570|~
+2025|Coolie|515|~
+2025|War 2|365|~
+2025|Mahavatar Narsimha|325|~
+2025|Lokah Chapter 1: Chandra|300|~
+2025|They Call Him OG|300|~
+2025|Housefull 5|290|~`,
+cn:`2010|Avatar|1.34
+2010|Aftershock|0.67
+2010|Let the Bullets Fly|0.66
+2010|If You Are the One 2|0.47
+2010|Inception|0.46
+2010|Iron Man 2|0.34|~
+2010|Detective Dee and the Mystery of the Phantom Flame|0.29
+2010|Ip Man 2|0.23|~
+2010|Alice in Wonderland|0.22|~
+2010|Sacrifice|0.19|~
+2011|Transformers: Dark of the Moon|1.08
+2011|Kung Fu Panda 2|0.61
+2011|The Flowers of War|0.6
+2011|Flying Swords of Dragon Gate|0.54
+2011|Pirates of the Caribbean: On Stranger Tides|0.45
+2011|Harry Potter and the Deathly Hallows – Part 2|0.41
+2011|Beginning of the Great Revival|0.4|~
+2011|Fast Five|0.4|~
+2011|Love Is Not Blind|0.35
+2011|Shaolin|0.21|~
+2012|Lost in Thailand|1.27
+2012|Titanic 3D|0.98
+2012|CZ12|0.88
+2012|Painted Skin: The Resurrection|0.73
+2012|Mission: Impossible – Ghost Protocol|0.67|~
+2012|Life of Pi|0.57
+2012|The Avengers|0.57
+2012|Men in Black 3|0.49|~
+2012|Ice Age: Continental Drift|0.45|~
+2012|Back to 1942|0.37
+2013|Journey to the West: Conquering the Demons|1.25
+2013|Iron Man 3|0.75
+2013|So Young|0.72
+2013|Personal Tailor|0.72
+2013|Pacific Rim|0.7
+2013|Young Detective Dee: Rise of the Sea Dragon|0.6
+2013|American Dreams in China|0.54
+2013|Tiny Times|0.48
+2013|Gravity|0.43
+2013|Fast & Furious 6|0.42|~
+2014|Transformers: Age of Extinction|1.98
+2014|Breakup Buddies|1.17
+2014|The Monkey King|1.05
+2014|The Taking of Tiger Mountain|0.88|~
+2014|Interstellar|0.75
+2014|Captain America: The Winter Soldier|0.72
+2014|X-Men: Days of Future Past|0.72
+2014|Dawn of the Planet of the Apes|0.71
+2014|Where Are We Going, Dad?|0.69
+2014|The Continent|0.63
+2015|Monster Hunt|2.44
+2015|Furious 7|2.43
+2015|Mojin: The Lost Legend|1.68
+2015|Lost in Hong Kong|1.61
+2015|Avengers: Age of Ultron|1.46
+2015|Goodbye Mr. Loser|1.44
+2015|Jurassic World|1.42
+2015|Pancake Man|1.16
+2015|Terminator Genisys|0.88
+2015|Mission: Impossible – Rogue Nation|0.87
+2016|The Mermaid|3.39
+2016|Zootopia|1.53
+2016|Warcraft|1.47
+2016|Captain America: Civil War|1.24
+2016|The Monkey King 2|1.2
+2016|Operation Mekong|1.18
+2016|From Vegas to Macau III|1.12
+2016|Kung Fu Panda 3|1
+2016|Time Raiders|1|~
+2016|The Jungle Book|0.98
+2017|Wolf Warrior 2|5.69
+2017|The Fate of the Furious|2.67
+2017|Never Say Die|2.2
+2017|Kung Fu Yoga|1.75
+2017|Journey to the West: The Demons Strike Back|1.66
+2017|Transformers: The Last Knight|1.55
+2017|Youth|1.42
+2017|Coco|1.21
+2017|Pirates of the Caribbean: Dead Men Tell No Tales|1.18
+2017|Spider-Man: Homecoming|1.16
+2018|Operation Red Sea|3.65
+2018|Detective Chinatown 2|3.4
+2018|Dying to Survive|3.1
+2018|Hello Mr. Billionaire|2.54
+2018|Avengers: Infinity War|2.39
+2018|Monster Hunt 2|2.24
+2018|Aquaman|2
+2018|Venom|1.87
+2018|Jurassic World: Fallen Kingdom|1.69
+2018|Ready Player One|1.39
+2019|Ne Zha|5.04
+2019|The Wandering Earth|4.69
+2019|Avengers: Endgame|4.25
+2019|My People, My Country|3.17
+2019|The Captain|2.91
+2019|Crazy Alien|2.21
+2019|Pegasus|1.72
+2019|Better Days|1.56
+2019|Fast & Furious: Hobbs & Shaw|1.43
+2019|Spider-Man: Far From Home|1.42
+2020|The Eight Hundred|3.11
+2020|My People, My Homeland|2.83
+2020|Jiang Ziya|1.6
+2020|A Little Red Flower|1.43
+2020|Shock Wave 2|1.31
+2020|Sacrifice|1.12
+2020|Leap|0.83
+2020|The Rescue|0.49
+2020|Tenet|0.46
+2020|Mulan|0.28|~
+2021|The Battle at Lake Changjin|5.78
+2021|Hi, Mom|5.41
+2021|Detective Chinatown 3|4.52
+2021|My Country, My Parents|1.48
+2021|F9|1.39
+2021|Raging Fire|1.33
+2021|Chinese Doctors|1.33
+2021|Godzilla vs. Kong|1.23
+2021|Cliff Walkers|1.19
+2021|Be Somebody|0.92|~
+2022|The Battle at Lake Changjin II|4.07
+2022|Moon Man|3.1
+2022|Too Cool to Kill|2.62
+2022|Lighting Up the Stars|1.71
+2022|Avatar: The Way of Water|1.69
+2022|Home Coming|1.56
+2022|Nice View|1.37
+2022|Jurassic World Dominion|1.06
+2022|Snipers|0.6|~
+2022|Only Fools Rush In|0.54|~
+2023|Full River Red|4.54
+2023|The Wandering Earth 2|4.03
+2023|No More Bets|3.85
+2023|Lost in the Stars|3.52
+2023|Creation of the Gods I: Kingdom of Storms|2.64
+2023|Never Say Never|2.12
+2023|Chang An|1.82
+2023|Boonie Bears: Guardian Code|1.49
+2023|Fast X|0.98
+2023|Born to Fly|0.73|~
+2024|YOLO|3.46
+2024|Pegasus 2|3.36
+2024|Successor|3.33
+2024|Article 20|2.46
+2024|Boonie Bears: Time Twist|1.98
+2024|Godzilla x Kong: The New Empire|0.96
+2024|Her Story|0.71|~
+2024|Twilight of the Warriors: Walled In|0.68
+2024|Upstream|0.47|~
+2024|Kung Fu Panda 4|0.38|~
+2025|Ne Zha 2|15.44
+2025|Zootopia 2|4.4|~
+2025|Detective Chinatown 1900|3.6|~
+2025|Dead to Rights|3|~
+2025|Nobody|1.7|~
+2025|Creation of the Gods II: Demon Force|1.22|~
+2025|Avatar: Fire and Ash|0.9|~
+2025|Boonie Bears: Future Reborn|0.81|~
+2025|Jurassic World Rebirth|0.53|~
+2025|Evil Unbound|0.5|~`,
+jp:`2010|Avatar|15.6
+2010|Alice in Wonderland|11.8
+2010|Toy Story 3|10.8
+2010|The Secret World of Arrietty|9.25
+2010|Umizaru 3: The Last Message|8.06
+2010|Bayside Shakedown 3|7.3
+2010|Harry Potter and the Deathly Hallows – Part 1|6.02|~
+2010|Pokémon: Zoroark|4.18
+2010|Space Battleship Yamato|4.1|~
+2010|Confessions|3.85
+2011|Harry Potter and the Deathly Hallows – Part 2|9.67
+2011|Pirates of the Caribbean: On Stranger Tides|8.87
+2011|From Up on Poppy Hill|4.46
+2011|Pokémon: Victini|4.33
+2011|Transformers: Dark of the Moon|4.27
+2011|Gantz|3.45
+2011|Detective Conan: Quarter of Silence|3.15
+2011|Cars 2|3|~
+2011|Doraemon: Nobita and the New Steel Troops|2.48|~
+2011|Rise of the Planet of the Apes|2.3|~
+2012|Brave Hearts: Umizaru|7.33
+2012|One Piece Film: Z|6.87
+2012|Thermae Romae|5.98
+2012|Bayside Shakedown: The Final|5.97
+2012|Mission: Impossible – Ghost Protocol|5.37
+2012|Evangelion: 3.0 You Can (Not) Redo|5.3
+2012|Wolf Children|4.2
+2012|Doraemon: Nobita and the Island of Miracles|3.62
+2012|Pokémon: Kyurem vs. the Sword of Justice|3.6
+2012|Detective Conan: The Eleventh Striker|3.29|~
+2013|The Wind Rises|12.02
+2013|Monsters University|8.96
+2013|The Eternal Zero|8.76
+2013|Les Misérables|5.87
+2013|Ted|4.23
+2013|Doraemon: Nobita's Secret Gadget Museum|3.98
+2013|Detective Conan: Private Eye in the Distant Sea|3.6
+2013|Like Father, Like Son|3.2
+2013|Pokémon: Genesect|3.17
+2013|The Tale of the Princess Kaguya|2.47|~
+2014|Frozen|25.5
+2014|Big Hero 6|9.18
+2014|Stand by Me Doraemon|8.38
+2014|Yo-kai Watch: The Movie|7.8
+2014|Maleficent|6.54
+2014|Rurouni Kenshin: Kyoto Inferno|5.22
+2014|Thermae Romae II|4.4|~
+2014|Rurouni Kenshin: The Legend Ends|4.35
+2014|Detective Conan: Dimensional Sniper|4.11
+2014|Godzilla|3.2
+2015|Star Wars: The Force Awakens|11.6
+2015|Jurassic World|9.53
+2015|The Boy and the Beast|5.85
+2015|Minions|5.2
+2015|Mission: Impossible – Rogue Nation|5.1
+2015|Hero|4.67
+2015|Detective Conan: Sunflowers of Inferno|4.48
+2015|Inside Out|4.04
+2015|Doraemon: Nobita's Space Heroes|3.9|~
+2015|Dragon Ball Z: Resurrection 'F'|3.74
+2016|Your Name|25.17
+2016|Shin Godzilla|8.25
+2016|Zootopia|7.63
+2016|Fantastic Beasts and Where to Find Them|7.3
+2016|Finding Dory|6.83
+2016|Detective Conan: The Darkest Nightmare|6.33
+2016|One Piece Film: Gold|5.17
+2016|Rogue One: A Star Wars Story|4.6|~
+2016|The Secret Life of Pets|4.25
+2016|Doraemon: Nobita and the Birth of Japan|4.12
+2017|Beauty and the Beast|12.4
+2017|Star Wars: The Last Jedi|7.5
+2017|Despicable Me 3|7.31
+2017|Detective Conan: Crimson Love Letter|6.89
+2017|Pirates of the Caribbean: Dead Men Tell No Tales|6.73
+2017|Moana|5.16
+2017|Sing|5.11
+2017|Doraemon: Great Adventure in the Antarctic Kachi Kochi|4.43
+2017|Gintama|3.84
+2017|Pokémon the Movie: I Choose You!|3.55
+2018|Bohemian Rhapsody|13.1
+2018|Code Blue: The Movie|9.28
+2018|Detective Conan: Zero the Enforcer|9.19
+2018|Jurassic World: Fallen Kingdom|8.09
+2018|Doraemon: Nobita's Treasure Island|5.37
+2018|Coco|5
+2018|Incredibles 2|4.9
+2018|Mission: Impossible – Fallout|4.71
+2018|Shoplifters|4.55
+2018|Pokémon the Movie: The Power of Us|3.08|~
+2019|Weathering with You|14.06
+2019|Frozen II|13.37
+2019|Aladdin|12.16
+2019|Toy Story 4|10
+2019|Detective Conan: The Fist of Blue Sapphire|9.37
+2019|The Lion King|6.6
+2019|Avengers: Endgame|6.13
+2019|Kingdom|5.73
+2019|One Piece: Stampede|5.55
+2019|Doraemon: Nobita's Chronicle of the Moon Exploration|5.02
+2020|Demon Slayer: Mugen Train|40.4
+2020|Kyo Kara Ore Wa!! The Movie|5.37
+2020|Doraemon: Nobita's New Dinosaur|3.35
+2020|The Confidence Man JP: Princess|2.95|~
+2020|Stand by Me Doraemon 2|2.78
+2020|Tenet|2.73
+2020|Violet Evergarden: The Movie|2.12
+2020|The Promised Neverland|2|~
+2020|Crayon Shin-chan: Crash! Graffiti Kingdom|1.6|~
+2020|Pokémon the Movie: Secrets of the Jungle|1.4|~
+2021|Jujutsu Kaisen 0|13.8
+2021|Evangelion: 3.0+1.01 Thrice Upon a Time|10.28
+2021|Detective Conan: The Scarlet Bullet|7.65
+2021|Belle|6.6
+2021|Tokyo Revengers|4.5
+2021|Rurouni Kenshin: The Final|4.35
+2021|We Made a Beautiful Bouquet|3.8
+2021|F9|3.65
+2021|Doraemon: Nobita's Little Star Wars 2021|2.69|~
+2021|Crayon Shin-chan: Shrouded in Mystery|2|~
+2022|One Piece Film: Red|20.34
+2022|The First Slam Dunk|15.87|~
+2022|Suzume|14.79
+2022|Top Gun: Maverick|13.73
+2022|Detective Conan: The Bride of Halloween|9.78
+2022|Jurassic World Dominion|6.3
+2022|Kingdom 2: Far and Away|5.16
+2022|Fantastic Beasts: The Secrets of Dumbledore|4.6|~
+2022|Minions: The Rise of Gru|4.43
+2022|Shin Ultraman|4.4
+2023|The Super Mario Bros. Movie|14.02
+2023|Detective Conan: Black Iron Submarine|13.88
+2023|The Boy and the Heron|9.3|~
+2023|Godzilla Minus One|7.6
+2023|Kingdom 3: The Flame of Destiny|5.6
+2023|Mission: Impossible – Dead Reckoning Part One|5.4
+2023|Elemental|5|~
+2023|Till We Meet Again on the Lily Hill|4.5|~
+2023|Doraemon: Nobita's Sky Utopia|4.3
+2023|Tokyo Revengers 2|3.7|~
+2024|Detective Conan: The Million-dollar Pentagram|15.8
+2024|Haikyu!! The Dumpster Battle|11.6
+2024|Kingdom 4: Return of the Great General|8
+2024|Last Mile|5.9|~
+2024|Inside Out 2|5.3
+2024|Moana 2|5|~
+2024|Despicable Me 4|4.4|~
+2024|Doraemon: Nobita's Earth Symphony|4.3
+2024|My Hero Academia: You're Next|3|~
+2024|Godzilla x Kong: The New Empire|2.5|~
+2025|Demon Slayer: Infinity Castle|38|~
+2025|Kokuho|18|~
+2025|Detective Conan: One-eyed Flashback|14.7|~
+2025|Zootopia 2|10|~
+2025|Chainsaw Man – The Movie: Reze Arc|9|~
+2025|Lilo & Stitch|5.4|~
+2025|Jurassic World Rebirth|5|~
+2025|Doraemon: Nobita's Art World Tales|4.5|~
+2025|Mission: Impossible – The Final Reckoning|4|~
+2025|Mobile Suit Gundam GQuuuuuuX: Beginning|3.5|~`};
+const MK={
+ ww:{name:'Worldwide',note:'Bar height is the combined worldwide gross of each year’s top 10. Pick a year.'},
+ kr:{name:'South Korea',pre:'',suf:'M',dec:2,sub:'tickets',note:'Tickets sold in South Korea (KOBIS), millions, for all films released that year, local and foreign. Bar height is the top 10’s combined admissions.'},
+ cn:{name:'China',pre:'¥',suf:'bn',dec:2,sub:'yuan',note:'Gross in China in yuan, billions (Maoyan), local and foreign films. Bar height is the top 10’s combined gross. Hollywood films have mostly dropped out of the top 10 since 2020.'},
+ jp:{name:'Japan',pre:'¥',suf:'bn',dec:1,sub:'yen',note:'Gross in Japan in yen, billions (Eiren), counted by release year, so a December release counts toward that year.'},
+ in:{name:'India',pre:'₹',suf:' cr',dec:0,sub:'worldwide',note:'Worldwide gross of Indian films in rupees, crore. Trade sources often disagree by 10% or more, so treat every figure as a rounded estimate.'}
+};
+for(const k of ['kr','in','cn','jp'])MK[k].rows=MKRAW[k].trim().split('\n').map(l=>{const[y,t,v,e]=l.split('|');return{y:+y,t,v:+v,est:!!e}});
+/* US & Canada: estimated admissions (millions) and nominal lifetime domestic gross ($M) */
+const ADJ=[['Gone with the Wind',1939,202,201],['Star Wars',1977,178,461],['The Sound of Music',1965,142,159],['E.T. the Extra-Terrestrial',1982,141,440],['Titanic',1997,135,674],['The Ten Commandments',1956,131,123],['Jaws',1975,128,266],['Doctor Zhivago',1965,124,112],['The Exorcist',1973,110,233],['Snow White and the Seven Dwarfs',1937,109,185],['Star Wars: The Force Awakens',2015,108,936],['One Hundred and One Dalmatians',1961,99,145],['The Empire Strikes Back',1980,98,292],['Ben-Hur',1959,98,74],['Avatar',2009,97,785],['Avengers: Endgame',2019,94,858],['Return of the Jedi',1983,94,316],['Jurassic Park',1993,92,407],['Star Wars: Episode I – The Phantom Menace',1999,91,487],['The Lion King',1994,89,423],['The Sting',1973,89,156],['Spider-Man: No Way Home',2021,87,814],['Raiders of the Lost Ark',1981,87,248],['Fantasia',1940,83,76],['Jurassic World',2015,79,653]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=m=>m>=1000?'$'+(m/1000).toFixed(2)+'B':'$'+Math.round(m)+'M';
+const st={view:'all-time',metric:'ww',adj:false,n:50,q:'',year:2025,cty:'us',tix:11.31,mkt:'ww'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('bol')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bol',JSON.stringify({metric:st.metric,adj:st.adj,n:st.n,year:st.year,cty:st.cty,tix:st.tix,mkt:st.mkt}))}catch(e){}};
+const val=(f,m)=>f[m]*(st.adj?adjF(f.y):1);
+
+function filmRow(f,i,max,m){
+  const k=st.adj?adjF(f.y):1, v=f[m]*k, est=f.est?'<span class="est" title="Estimate">~</span>':'';
+  const bar=m==='ww'?`<b class="d" style="width:${f.dom*k/max*100}%"></b><b class="i" style="width:${f.intl*k/max*100}%"></b>`:`<b class="${m==='dom'?'d':'i'}" style="width:${v/max*100}%"></b>`;
+  const sub=m==='ww'&&f.ww?`${Math.round(f.dom/f.ww*100)}% domestic`:(st.adj?'2025 dollars':'');
+  return `<li class="row"><span class="rk">${i+1}</span><span class="t">${esc(f.t)}<small>${f.y}</small></span><span class="bar">${bar}</span><span class="v">${est}${money(v)}<small>${sub}</small></span></li>`;
+}
+function renderAll(){
+  const m=st.metric, q=st.q.trim().toLowerCase();
+  let list=F.filter(f=>f[m]>0).sort((a,b)=>val(b,m)-val(a,m));
+  const ranked=list.map((f,i)=>({f,i}));
+  const shown=(q?ranked.filter(r=>r.f.t.toLowerCase().includes(q)):ranked).slice(0,st.n);
+  const max=val(list[0],m);
+  const names={ww:'worldwide',dom:'domestic',intl:'international'};
+  $('#atTitle').textContent=`${list[0].t} leads all-time ${names[m]}${st.adj?' in today’s money':''}`;
+  $('#atNote').textContent=st.adj?'Each lifetime total scaled by US consumer prices from release year to 2025.':'Lifetime grosses in US dollars, including re-releases. Domestic means US and Canada.';
+  const bn=F.filter(f=>f.ww>=1000), dec=y=>bn.filter(f=>f.y>=y&&f.y<y+10).length;
+  const intShare=Math.round(F.filter(f=>f.y>=2015).reduce((s,f)=>s+f.intl,0)/F.filter(f=>f.y>=2015).reduce((s,f)=>s+f.ww,0)*100);
+  $('#atFacts').innerHTML=`<div><b>${bn.length}</b>films past $1 billion</div><div><b>${dec(2010)}</b>of them released 2010–19</div><div><b>${intShare}%</b>of these hits’ money since 2015 came from outside the US</div><div><b>${F.filter(f=>f.y===2025).filter(f=>f.ww>=1000).length}</b>billion-dollar films in 2025</div>`;
+  $('#atBoard').innerHTML=shown.length?shown.map(r=>filmRow(r.f,r.i,max,m)).join(''):'<li class="empty">No film in this list matches that search.</li>';
+}
+const YEARS=[];for(let y=2000;y<=2025;y++)YEARS.push(y);
+const top10=y=>F.filter(f=>f.y===y).sort((a,b)=>b.ww-a.ww).slice(0,10);
+const mkYears=k=>k==='ww'?YEARS:YEARS.filter(y=>y>=2010);
+const mkTop=(k,y)=>MK[k].rows.filter(r=>r.y===y).sort((a,b)=>b.v-a.v).slice(0,10);
+function renderYear(){
+  const k=MK[st.mkt]?st.mkt:'ww', m=MK[k], yrs=mkYears(k), ww=k==='ww';
+  if(!yrs.includes(st.year))st.year=2025;
+  document.querySelectorAll('#yMkt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $('#yAdj').hidden=!ww;$('#yLeg').hidden=!ww;$('#yrNote').textContent=m.note;
+  const fmt=v=>ww?money(v):m.pre+v.toLocaleString('en-US',{minimumFractionDigits:m.dec,maximumFractionDigits:m.dec})+m.suf;
+  const tots=yrs.map(y=>ww?top10(y).reduce((s,f)=>s+val(f,'ww'),0):mkTop(k,y).reduce((s,r)=>s+r.v,0)), mx=Math.max(...tots);
+  const cols=`repeat(${yrs.length},minmax(0,1fr))`;$('#yCols').style.gridTemplateColumns=cols;$('#yTicks').style.gridTemplateColumns=cols;
+  $('#yCols').innerHTML=yrs.map((y,i)=>`<button aria-pressed="${y===st.year}" data-y="${y}" title="${y}: ${fmt(tots[i])} for the top 10" aria-label="${y}"><b style="height:${tots[i]/mx*100}%"></b></button>`).join('');
+  $('#yTicks').innerHTML=yrs.map(y=>`<span>${y}</span>`).join('');
+  $('#ySel').innerHTML=yrs.slice().reverse().map(y=>`<option>${y}</option>`).join('');$('#ySel').value=st.year;
+  const where=ww?'':` in ${m.name}`;
+  let body,tot;
+  if(ww){const t=top10(st.year),max=val(t[0],'ww');tot=t.reduce((s,f)=>s+val(f,'ww'),0);$('#yrTitle').textContent=`${st.year}: ${t[0].t} won the year`;body=t.map((f,i)=>filmRow(f,i,max,'ww')).join('')}
+  else{const t=mkTop(k,st.year),max=t[0].v;tot=t.reduce((s,r)=>s+r.v,0);$('#yrTitle').textContent=`${st.year}: ${t[0].t} won the year${where}`;body=t.map((r,i)=>`<li class="row"><span class="rk">${i+1}</span><span class="t">${esc(r.t)}<small>${r.y}</small></span><span class="bar"><b class="s" style="width:${r.v/max*100}%"></b></span><span class="v">${r.est?'<span class="est">~</span>':''}${fmt(r.v)}<small>${m.sub}</small></span></li>`).join('')}
+  $('#yrBoard').innerHTML=body+`<li class="row"><span></span><span class="t">Top 10 combined</span><span></span><span class="v">${fmt(tot)}</span></li>`;
+}
+function renderCountry(){
+  const c=C.find(c=>c.id===st.cty)||C[0];
+  $('#ctChips').innerHTML=C.map(x=>`<button data-c="${x.id}" aria-pressed="${x.id===c.id}">${esc(x.name)}</button>`).join('');
+  $('#ctTitle').textContent=`${c.rows[0][0]} is ${c.name}’s all-time number one`;
+  $('#ctNote').textContent=c.note+(c.rows.some(r=>r[3])?' Figures marked ~ are estimates.':'');
+  const max=c.rows[0][2], fmt=v=>c.pre+v.toLocaleString('en-US',{minimumFractionDigits:c.dec||0,maximumFractionDigits:c.dec||0})+c.suf;
+  $('#ctBoard').innerHTML=c.rows.map((r,i)=>`<li class="row"><span class="rk">${i+1}</span><span class="t">${esc(r[0])}<small>${r[1]}</small></span><span class="bar"><b class="s" style="width:${r[2]/max*100}%"></b></span><span class="v">${r[3]?'<span class="est">~</span>':''}${fmt(r[2])}<small>${c.unit==='admissions'?'tickets':''}</small></span></li>`).join('');
+}
+function renderAdj(){
+  const p=st.tix>0?st.tix:11.31, rows=ADJ.map(a=>({t:a[0],y:a[1],adm:a[2],nom:a[3],adj:a[2]*p})).sort((a,b)=>b.adj-a.adj), max=rows[0].adj;
+  $('#adjBoard').innerHTML=rows.map((r,i)=>`<li class="row"><span class="rk">${i+1}</span><span class="t">${esc(r.t)}<small>${r.y} · ${r.adm}M tickets</small></span><span class="bar" style="position:relative"><b class="s" style="width:${r.adj/max*100}%"></b><i style="position:absolute;left:calc(${Math.min(r.nom/max*100,100)}% - 2px);top:-3px;bottom:-3px;width:4px;background:var(--gold);border-radius:2px"></i></span><span class="v">${money(r.adj)}<small>${money(r.nom)} nominal</small></span></li>`).join('');
+}
+function syncSeg(){
+  document.querySelectorAll('#atMetric button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.metric));
+  document.querySelectorAll('.adjSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='1')===st.adj));
+}
+function render(){
+  syncSeg();
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+st.view);
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===st.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  ({'all-time':renderAll,'by-year':renderYear,'by-country':renderCountry,'adjusted':renderAdj})[st.view]();
+  save();
+}
+$('#ySel').innerHTML=YEARS.slice().reverse().map(y=>`<option>${y}</option>`).join('');
+$('#atN').value=String(st.n);$('#tix').value=st.tix;
+const route=()=>{const h=location.hash.slice(1);st.view=['all-time','by-year','by-country','adjusted'].includes(h)?h:'all-time';render()};
+window.addEventListener('hashchange',route);
+$('#atMetric').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.metric=b.dataset.m;render()}});
+document.querySelectorAll('.adjSeg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.adj=b.dataset.a==='1';render()}}));
+$('#atN').addEventListener('change',e=>{st.n=+e.target.value;render()});
+$('#atQ').addEventListener('input',e=>{st.q=e.target.value;renderAll()});
+$('#yCols').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.year=+b.dataset.y;render()}});
+$('#ySel').addEventListener('change',e=>{st.year=+e.target.value;render()});
+$('#yPrev').addEventListener('click',()=>{st.year=Math.max(mkYears(st.mkt)[0],st.year-1);render()});
+$('#yNext').addEventListener('click',()=>{st.year=Math.min(2025,st.year+1);render()});
+$('#yMkt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.mkt=b.dataset.k;render()}});
+$('#ctChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.cty=b.dataset.c;render()}});
+$('#tix').addEventListener('input',e=>{st.tix=parseFloat(e.target.value)||11.31;renderAdj();save()});
+document.addEventListener('keydown',e=>{if(st.view!=='by-year'||e.target.matches('input,select'))return;if(e.key==='ArrowLeft')$('#yPrev').click();if(e.key==='ArrowRight')$('#yNext').click()});
+route();
+}
+</script>
+</body>
+</html>

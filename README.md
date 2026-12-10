@@ -1,0 +1,14 @@
+# Box Office Ledger
+
+A single-page movie box office tracker. No build step, no dependencies: open `index.html` in a browser.
+
+## Views
+
+- **All-time** – top 25/50/100 films by worldwide, domestic (US & Canada) or international gross, with title search and an inflation toggle (2025 dollars, by US CPI).
+- **By year** – top 10 for every year: worldwide 2000–2025, plus South Korea, India, China and Japan 2010–2025.
+- **By country** – all-time top 10 for 14 markets, each in its own currency or in tickets sold, as that market reports it.
+- **Inflation-adjusted** – US & Canada all-time chart by estimated tickets sold × an adjustable average ticket price.
+
+## Data
+
+All figures are embedded in `index.html` (the `RAW`, `MKRAW`, `C` and `ADJ` constants). They were compiled from public trackers (Box Office Mojo, The Numbers, Maoyan, Eiren, KOBIS, CNC and others) as known to late 2025 and are approximate. Values marked `~` are estimates. Corrections welcome.
