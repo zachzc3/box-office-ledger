@@ -637,7 +637,7 @@ Gary Oldman|1982|55|12000|1`);
 const oz=n=>n===1?'1 Oscar':n+' Oscars';
 const LK={y:{fmt:f=>String(f.y),say:f=>f.t+' came out in '+f.y+'.',a:'Earliest',b:'Latest',key:'line-best',name:'Timeline'},
  i:{fmt:f=>f.i.toFixed(1)+' ★',say:f=>f.t+' is rated '+f.i.toFixed(1)+' on IMDb.',a:'Lowest rated',b:'Highest rated',key:'line-best-i',name:'Timeline · IMDb rating'},
- b:{fmt:f=>money(f.b),say:f=>f.t+' made '+money(f.b)+' worldwide.',a:'Smallest gross',b:'Biggest gross',key:'line-best-b',name:'Show Me the Money!',tol:1.05},
+ b:{fmt:f=>money(f.b),say:f=>f.t+' made '+money(f.b)+' worldwide.',a:'Biggest gross',b:'Smallest gross',key:'line-best-b',name:'Show Me the Money!',tol:1.05,desc:1},
  dn:{f:'n',fmt:f=>String(f.n),say:f=>f.t+' has directed '+f.n+' feature films.',a:'Fewest films',b:'Most films',key:'line-best-dn',name:'Directors · Films directed',tol:1.1,add:1},
  db:{f:'b',fmt:f=>money(f.b),say:f=>f.t+"'s films made about "+money(f.b)+' worldwide.',a:'Smallest total',b:'Biggest total',key:'line-best-db',name:'Directors · Box office',tol:1.1},
  do:{f:'o',fmt:f=>String(f.o)+' 🏆',say:f=>f.t+(f.o?' has won '+oz(f.o):' has not won an Oscar')+'.',a:'Fewest Oscars',b:'Most Oscars',key:'line-best-do',name:'Directors · Oscars'},
@@ -705,7 +705,7 @@ function selLine(i){const L=S.line;if(!L||L.done)return;L.sel=Math.max(0,Math.mi
 function moveSel(d){const L=S.line;if(L.sel<0)selLine(d>0?0:L.tl.length);else selLine(L.sel+d)}
 function placeLine(i){
  const L=S.line;if(!L||L.done||!L.cur)return;if(i==null)i=L.sel;if(i<0)return;
- const f=L.cur,t=L.tl,k=L.k,X=LK[k],v=X.f||k,tol=X.tol||1,add=X.add||0,le=(a,b)=>a<=b*tol+add+1e-9,fits=j=>(j===0||le(t[j-1][v],f[v]))&&(j===t.length||le(f[v],t[j][v])),m=$('#msg');
+ const f=L.cur,t=L.tl,k=L.k,X=LK[k],v=X.f||k,tol=X.tol||1,add=X.add||0,le0=(a,b)=>a<=b*tol+add+1e-9,le=X.desc?(a,b)=>le0(b,a):le0,fits=j=>(j===0||le(t[j-1][v],f[v]))&&(j===t.length||le(f[v],t[j][v])),m=$('#msg');
  if(fits(i)){
   t.splice(i,0,f);L.score++;L.fresh=i;if(L.score>S.lbest){S.lbest=L.score;store.set(lkey(k),S.lbest)}
   m.className='msg good';m.textContent='Right. '+LK[k].say(f);dealLine();
