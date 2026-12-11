@@ -240,7 +240,7 @@ footer p{margin:0 0 8px;max-width:80ch}
 
     <section id="v-higher-or-lower" class="view hl" hidden>
       <div class="head">
-        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts, either keeping the winner for the next round or getting two new films each time. Or try Release order: put five films in order by the year they came out. Or play Timeline: you get one film at a time, place it on your timeline by release year or by IMDb rating, and see how many you can place before a miss. Show Me the Money! is the same game ordered by worldwide box office.</p></div>
+        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts, either keeping the winner for the next round or getting two new films each time. Or try Release order: put five films in order by the year they came out. Or play Timeline: you get one film at a time, place it on your timeline by release year or by IMDb rating, and see how many you can place before a miss. Show Me the Money! is the same game ordered by worldwide box office. Directors and Actors put people on the timeline instead, by number of films, lifetime box office, Oscars or debut year.</p></div>
       </div>
 <div class="hl-modes" role="group" aria-label="Mode">
        <button class="chip" data-mode="streak" aria-pressed="true">Streak</button>
@@ -248,6 +248,8 @@ footer p{margin:0 0 8px;max-width:80ch}
        <button class="chip" data-mode="rank" aria-pressed="false">Release order</button>
        <button class="chip" data-mode="line" aria-pressed="false">Timeline</button>
        <button class="chip" data-mode="money" aria-pressed="false">Show Me the Money!</button>
+       <button class="chip" data-mode="dir" aria-pressed="false">Directors</button>
+       <button class="chip" data-mode="act" aria-pressed="false">Actors</button>
       </div>
       <div class="cats" id="pairs" role="group" aria-label="Each round">
        <button class="chip" data-stay="1" aria-pressed="true">Winner stays</button>
@@ -267,7 +269,7 @@ footer p{margin:0 0 8px;max-width:80ch}
        <button class="card" id="c1" aria-label=""></button>
       </div>
       <div class="rank-box" id="rankBox" hidden><div class="rank-cap">Earliest</div><ol class="rank" id="rank"></ol><div class="rank-cap">Latest</div></div>
-       <div class="line-box" id="lineBox" hidden><div class="cats" id="lineBy" role="group" aria-label="Order the timeline by"><button class="chip" data-lk="y" aria-pressed="true">Release year</button><button class="chip" data-lk="i" aria-pressed="false">IMDb rating</button></div><div class="deal" id="deal"></div><div class="rank-cap" id="lcapA">Earliest</div><ol class="tl" id="tl"></ol><div class="rank-cap" id="lcapB">Latest</div></div>
+       <div class="line-box" id="lineBox" hidden><div class="cats" id="lineBy" role="group" aria-label="Order the timeline by"><button class="chip" data-lk="y" aria-pressed="true">Release year</button><button class="chip" data-lk="i" aria-pressed="false">IMDb rating</button></div><div class="cats" id="peopleBy" role="group" aria-label="Order by" hidden><button class="chip" data-pk="n" aria-pressed="false">Films directed</button><button class="chip" data-pk="b" aria-pressed="true">Box office</button><button class="chip" data-pk="o" aria-pressed="false">Oscars</button><button class="chip" data-pk="d" aria-pressed="false">Debut</button></div><div class="deal" id="deal"></div><div class="rank-cap" id="lcapA">Earliest</div><ol class="tl" id="tl"></ol><div class="rank-cap" id="lcapB">Latest</div></div>
        <div class="msg" id="msg" aria-live="polite"></div>
       <div class="strip" id="strip"></div>
       <div class="keys">Left and right arrow keys pick a film. Enter goes on.</div>
@@ -315,14 +317,15 @@ function pickPair(k,R,keep,diff,recent){
  const i=Math.min(c.length-1,Math.floor(diff*c.length*.75+R()*c.length*.3));
  return[A,c[i]];
 }
-const PC=store.get('posters-v2',{}),pend={};
+const PC=store.get('posters-v2',{}),pend={},pk=f=>f.p?'p:'+f.t:f.t;
 function poster(f){
- if(f.t in PC)return Promise.resolve(PC[f.t]);
- if(pend[f.t])return pend[f.t];
+ const K=pk(f);
+ if(K in PC)return Promise.resolve(PC[K]);
+ if(pend[K])return pend[K];
  if(!window.fetch)return Promise.resolve('');
- const c=[f.t+' ('+f.y+' film)',f.t+' (film)',f.t];
+ const c=f.p?[f.t,f.t+' (director)',f.t+' (actor)',f.t+' (actress)']:[f.t+' ('+f.y+' film)',f.t+' (film)',f.t];
  const u='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages%7Cpageprops%7Cdescription&piprop=thumbnail&pithumbsize=500&pilicense=any&ppprop=disambiguation&titles='+encodeURIComponent(c.join('|'));
- return pend[f.t]=fetch(u).then(r=>r.json()).then(j=>{
+ return pend[K]=fetch(u).then(r=>r.json()).then(j=>{
   const q=j.query||{},map={},pages={};
   (q.normalized||[]).concat(q.redirects||[]).forEach(n=>map[n.from]=n.to);
   (q.pages||[]).forEach(pg=>pages[pg.title]=pg);
@@ -333,12 +336,12 @@ function poster(f){
    const pg=res(c[i]);
    if(!pg||pg.missing||pg.invalid||!pg.thumbnail||(pg.pageprops&&'disambiguation' in pg.pageprops))continue;
    const d=pg.description||'';
-   if(i>0&&!(/film|movie/i.test(d)&&yrs.some(y=>d.includes(y))))continue;
+   if(f.p?!/actor|actress|director|filmmaker|animator|comedian|performer|singer|wrestler/i.test(d):i>0&&!(/film|movie/i.test(d)&&yrs.some(y=>d.includes(y))))continue;
    url=pg.thumbnail.source;break;
   }
   if(!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(url))url='';
-  PC[f.t]=url;store.set('posters-v2',PC);return url;
- }).catch(()=>'').finally(()=>{delete pend[f.t]});
+  PC[K]=url;store.set('posters-v2',PC);return url;
+ }).catch(()=>'').finally(()=>{delete pend[K]});
 }
 function paint(el,f){
  const h=hash(f.t),h1=h%360,h2=(h1+30+(h>>9)%80)%360;
@@ -359,12 +362,12 @@ function reveal(el,f,k){
  const step=t=>{const p=Math.min(1,(t-t0)/650),e=1-(1-p)**3;set(k==='i'?Math.round((from+(end-from)*e)*10)/10:from+(end-from)*e);if(p<1)requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
-const S={line:null,lk:store.get('line-k','y')==='i'?'i':'y',lbest:0,rstreak:0,rbest:store.get('rank-best',0),rank:null,mode:'streak',cat:'mix',pair:null,k:null,busy:false,streak:0,stay:store.get('stay',1)!==0,best:0,recent:[],daily:null,timer:0};
+const S={line:null,pk:['n','b','o','d'].includes(store.get('people-k','b'))?store.get('people-k','b'):'b',lk:store.get('line-k','y')==='i'?'i':'y',lbest:0,rstreak:0,rbest:store.get('rank-best',0),rank:null,mode:'streak',cat:'mix',pair:null,k:null,busy:false,streak:0,stay:store.get('stay',1)!==0,best:0,recent:[],daily:null,timer:0};
 const C=[$('#c0'),$('#c1')];
 function setQ(t){$('#q').textContent=t}
 function strip(){
  const el=$('#strip');
- if(S.mode==='line'||S.mode==='money'){el.innerHTML='<div class="stat"><b>'+(S.line?S.line.score:0)+'</b><span>Placed</span></div><div class="stat"><b>'+S.lbest+'</b><span>Best</span></div>';return}
+ if(LINE(S.mode)){el.innerHTML='<div class="stat"><b>'+(S.line?S.line.score:0)+'</b><span>Placed</span></div><div class="stat"><b>'+S.lbest+'</b><span>Best</span></div>';return}
  if(S.mode==='rank'){el.innerHTML='<div class="stat"><b>'+S.rstreak+'</b><span>Perfect in a row</span></div><div class="stat"><b>'+S.rbest+'</b><span>Best</span></div>';return}
  if(S.mode==='streak')el.innerHTML='<div class="stat"><b>'+S.streak+'</b><span>Streak</span></div><div class="stat"><b>'+S.best+'</b><span>Best</span></div>';
  else{const d=S.daily;el.innerHTML='<div class="dots" aria-label="Daily progress">'+d.pairs.map((_,i)=>'<i class="'+(d.res[i]==null?(i===d.at?'c':''):(d.res[i]?'y':'n'))+'"></i>').join('')+'</div>'}
@@ -462,7 +465,7 @@ function drawRank(focus){
   const n=document.createElement('span');n.className='rn';n.textContent=i+1;
   const th=document.createElement('span');th.className='th';th.setAttribute('aria-hidden','true');
   const sb=u=>{if(u)th.style.backgroundImage='url("'+u.replace(/["\\()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())+'")'};
-  if(f.t in PC)sb(PC[f.t]);else poster(f).then(sb);
+  if(pk(f) in PC)sb(PC[pk(f)]);else poster(f).then(sb);
   const t=document.createElement('span');t.className='rt';t.textContent=f.t;
   if(r.done){const y=document.createElement('small');y.textContent=f.y;t.append(y)}
   const mv=document.createElement('span');mv.className='mv';
@@ -503,23 +506,157 @@ function lockRank(){
 }
 function setTh(th,f){
  const sb=u=>{if(u)th.style.backgroundImage='url("'+u.replace(/["\\()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())+'")'};
- if(f.t in PC)sb(PC[f.t]);else poster(f).then(sb);
+ if(pk(f) in PC)sb(PC[pk(f)]);else poster(f).then(sb);
 }
+const PPL=r=>r.split('\n').map(l=>{const[t,d,n,b,o]=l.split('|');return{t,p:1,d:+d,n:+n,b:+b,o:+o}});
+const DIRS=PPL(`Steven Spielberg|1974|33|10600|3
+James Cameron|1982|10|10100|3
+Christopher Nolan|1998|12|6200|2
+Peter Jackson|1987|13|6600|3
+Michael Bay|1995|15|6500|0
+Jon Favreau|2001|9|4300|0
+Quentin Tarantino|1992|10|1900|2
+Martin Scorsese|1967|26|2350|1
+Ridley Scott|1977|29|4900|0
+Clint Eastwood|1971|40|3200|4
+Tim Burton|1985|20|4900|0
+Sam Raimi|1981|15|4200|0
+Denis Villeneuve|1998|11|1850|0
+Greta Gerwig|2008|4|1750|0
+George Lucas|1971|6|3450|0
+Francis Ford Coppola|1963|23|1100|5
+Stanley Kubrick|1953|13|500|1
+Ron Howard|1977|28|4600|2
+Robert Zemeckis|1978|22|4150|1
+Guillermo del Toro|1993|13|1300|3
+Bong Joon Ho|2000|8|650|3
+Jordan Peele|2017|3|680|1
+Patty Jenkins|2003|3|1050|0
+Kathryn Bigelow|1981|11|380|2
+Taika Waititi|2007|8|1750|1
+Zack Snyder|2004|11|3200|0
+J. J. Abrams|2006|6|4650|0
+Rian Johnson|2005|7|1850|0
+David Fincher|1992|12|2150|0
+Wes Anderson|1996|12|650|1
+Paul Thomas Anderson|1996|10|500|0
+Hayao Miyazaki|1979|12|1550|2
+Spike Lee|1986|26|600|1
+James Gunn|2006|7|3300|0
+Ryan Coogler|2013|5|2750|0
+Alfonso Cuarón|1991|8|1700|4
+Alejandro González Iñárritu|2000|7|880|4
+Ang Lee|1992|14|1650|2
+Damien Chazelle|2009|5|690|1
+Danny Boyle|1994|14|1150|1
+Todd Phillips|2000|11|3400|0
+Brad Bird|1999|6|3400|2
+Pete Docter|2001|4|2300|3
+Sam Mendes|1999|9|3100|1
+James Wan|2004|11|4100|0
+Sean Baker|2000|8|80|4
+Chloé Zhao|2015|5|460|2
+Ari Aster|2018|4|150|0`),ACTS=PPL(`Samuel L. Jackson|1972|150|27000|0
+Scarlett Johansson|1994|50|15000|0
+Robert Downey Jr.|1970|80|14500|1
+Tom Cruise|1981|45|12000|0
+Tom Hanks|1980|65|10500|2
+Leonardo DiCaprio|1991|32|7500|1
+Brad Pitt|1987|55|9000|2
+Johnny Depp|1984|60|9500|0
+Will Smith|1992|40|9500|1
+Dwayne Johnson|2001|45|12000|0
+Zoe Saldaña|2000|45|14700|1
+Chris Pratt|2000|35|14000|0
+Chris Evans|2000|40|11000|0
+Mark Ruffalo|1989|55|8000|0
+Emma Stone|2007|25|3800|2
+Meryl Streep|1977|55|4000|3
+Daniel Day-Lewis|1971|21|1000|3
+Jack Nicholson|1958|60|2500|3
+Denzel Washington|1981|45|4500|2
+Morgan Freeman|1971|90|8000|1
+Anthony Hopkins|1968|80|5800|2
+Cate Blanchett|1997|50|10000|2
+Ian McKellen|1969|45|10000|0
+Natalie Portman|1994|40|6800|1
+Jennifer Lawrence|2008|25|6000|1
+Margot Robbie|2008|25|4500|0
+Ryan Gosling|1996|30|3100|0
+Harrison Ford|1966|50|9500|0
+Keanu Reeves|1986|55|5600|0
+Hugh Jackman|1999|40|7300|0
+Ryan Reynolds|1993|45|6400|0
+Robert De Niro|1965|110|5000|2
+Al Pacino|1969|50|2500|1
+Viola Davis|1996|40|2400|1
+Anne Hathaway|2001|35|6500|1
+Julia Roberts|1987|50|5000|1
+Sandra Bullock|1987|40|5000|1
+Nicole Kidman|1983|70|5000|1
+Charlize Theron|1995|40|5200|1
+Matt Damon|1988|55|8000|1
+Ben Affleck|1981|55|5000|2
+George Clooney|1983|40|4000|2
+Daniel Radcliffe|2001|25|8500|0
+Emma Watson|2001|15|9700|0
+Timothée Chalamet|2014|20|3000|0
+Zendaya|2017|10|6000|0
+Tom Holland|2012|25|11000|0
+Adam Sandler|1989|50|4700|0
+Jim Carrey|1983|35|5000|0
+Eddie Murphy|1982|40|6000|0
+Kevin Hart|2002|40|4500|0
+Jack Black|1992|60|8000|0
+Cameron Diaz|1994|35|6600|0
+Kate Winslet|1994|35|6200|1
+Sigourney Weaver|1977|45|9000|0
+Bradley Cooper|2001|40|11000|0
+Christian Bale|1987|35|5000|1
+Joaquin Phoenix|1986|35|3300|1
+Michelle Yeoh|1984|45|4300|1
+Ke Huy Quan|1984|10|1100|1
+Brendan Fraser|1991|40|2200|1
+Halle Berry|1991|40|3800|1
+Rami Malek|2006|15|5000|1
+Gal Gadot|2009|15|7000|0
+Jason Statham|1998|45|8500|0
+Paul Rudd|1995|50|8000|0
+Gwyneth Paltrow|1991|40|10500|1
+Tom Hardy|2001|35|5700|0
+Amy Adams|1999|45|4800|0
+Glenn Close|1982|50|3000|0
+Willem Dafoe|1981|110|8500|0
+Michael Caine|1956|130|8000|2
+Gary Oldman|1982|55|12000|1`);
+const oz=n=>n===1?'1 Oscar':n+' Oscars';
 const LK={y:{fmt:f=>String(f.y),say:f=>f.t+' came out in '+f.y+'.',a:'Earliest',b:'Latest',key:'line-best',name:'Timeline'},
  i:{fmt:f=>f.i.toFixed(1)+' ★',say:f=>f.t+' is rated '+f.i.toFixed(1)+' on IMDb.',a:'Lowest rated',b:'Highest rated',key:'line-best-i',name:'Timeline · IMDb rating'},
- b:{fmt:f=>money(f.b),say:f=>f.t+' made '+money(f.b)+' worldwide.',a:'Smallest gross',b:'Biggest gross',key:'line-best-b',name:'Show Me the Money!',tol:1.05}};
+ b:{fmt:f=>money(f.b),say:f=>f.t+' made '+money(f.b)+' worldwide.',a:'Smallest gross',b:'Biggest gross',key:'line-best-b',name:'Show Me the Money!',tol:1.05},
+ dn:{f:'n',fmt:f=>String(f.n),say:f=>f.t+' has directed '+f.n+' feature films.',a:'Fewest films',b:'Most films',key:'line-best-dn',name:'Directors · Films directed',tol:1.1,add:1},
+ db:{f:'b',fmt:f=>money(f.b),say:f=>f.t+"'s films made about "+money(f.b)+' worldwide.',a:'Smallest total',b:'Biggest total',key:'line-best-db',name:'Directors · Box office',tol:1.1},
+ do:{f:'o',fmt:f=>String(f.o)+' 🏆',say:f=>f.t+(f.o?' has won '+oz(f.o):' has not won an Oscar')+'.',a:'Fewest Oscars',b:'Most Oscars',key:'line-best-do',name:'Directors · Oscars'},
+ dd:{f:'d',fmt:f=>String(f.d),say:f=>f.t+' directed a first feature in '+f.d+'.',a:'Earliest debut',b:'Latest debut',key:'line-best-dd',name:'Directors · Debut'},
+ an:{f:'n',fmt:f=>String(f.n),say:f=>f.t+' has about '+f.n+' film credits.',a:'Fewest credits',b:'Most credits',key:'line-best-an',name:'Actors · Film credits',tol:1.1,add:2},
+ ab:{f:'b',fmt:f=>money(f.b),say:f=>f.t+"'s films made about "+money(f.b)+' worldwide.',a:'Smallest total',b:'Biggest total',key:'line-best-ab',name:'Actors · Box office',tol:1.1},
+ ao:{f:'o',fmt:f=>String(f.o)+' 🏆',say:f=>f.t+(f.o?' has won '+oz(f.o):' has not won an Oscar')+'.',a:'Fewest Oscars',b:'Most Oscars',key:'line-best-ao',name:'Actors · Oscars'},
+ ad:{f:'d',fmt:f=>String(f.d),say:f=>f.t+' made a film debut in '+f.d+'.',a:'Earliest debut',b:'Latest debut',key:'line-best-ad',name:'Actors · Debut'}};
+const PEOPLE=m=>m==='dir'||m==='act',LINE=m=>m==='line'||m==='money'||PEOPLE(m);
+const lineKey=()=>S.mode==='money'?'b':PEOPLE(S.mode)?S.mode[0]+S.pk:S.lk;
+const lineSrc=k=>k.length>1?(k[0]==='d'?DIRS:ACTS):F;
 function startLine(){
  clearTimeout(S.timer);S.pair=null;S.busy=false;S.go=null;
  $('#stage').hidden=true;$('#rankBox').hidden=true;$('#lineBox').hidden=false;$('#panel').innerHTML='';
  const m=$('#msg');m.textContent='';m.className='msg';
- const k=S.mode==='money'?'b':S.lk,X=LK[k],pool=F.filter(f=>has(f,k)),first=pool[Math.floor(Math.random()*pool.length)];
+ const k=lineKey(),X=LK[k],src=lineSrc(k),pool=src.filter(f=>has(f,X.f||k)),first=pool[Math.floor(Math.random()*pool.length)];
  S.lbest=store.get(X.key,0);$('#lcapA').textContent=X.a;$('#lcapB').textContent=X.b;
  document.querySelectorAll('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk===k));
- S.line={k,tl:[first],used:new Set([first.t]),cur:null,sel:-1,score:0,done:false,miss:-1,put:-1,fresh:0};
+ document.querySelectorAll('[data-pk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pk===S.pk));
+ S.line={k,src,tl:[first],used:new Set([first.t]),cur:null,sel:-1,score:0,done:false,miss:-1,put:-1,fresh:0};
  dealLine();
 }
 function dealLine(){
- const L=S.line,pool=F.filter(f=>has(f,L.k)&&!L.used.has(f.t));
+ const L=S.line,pool=L.src.filter(f=>has(f,LK[L.k].f||L.k)&&!L.used.has(f.t));
  if(!pool.length){L.done=true;L.cur=null;drawLine();strip();lineOver(true);return}
  L.cur=pool[Math.floor(Math.random()*pool.length)];L.used.add(L.cur.t);L.sel=-1;
  setQ('Where does it go?');drawLine();strip();
@@ -538,7 +675,7 @@ function drawLine(focus){
  if(!d.hidden){
   d.textContent='';d.style.setProperty('--sw','hsl('+hash(L.cur.t)%360+' 58% 42%)');
   const th=document.createElement('span');th.className='th';th.setAttribute('aria-hidden','true');setTh(th,L.cur);
-  const w=document.createElement('div');w.innerHTML='<div class="dk">Place this film</div><div class="dt"></div>';w.querySelector('.dt').textContent=L.cur.t;
+  const w=document.createElement('div');w.innerHTML='<div class="dk">Place this '+(L.k[0]==='d'&&L.k.length>1?'director':L.k[0]==='a'?'actor':'film')+'</div><div class="dt"></div>';w.querySelector('.dt').textContent=L.cur.t;
   d.append(th,w);
  }
  for(let i=0;i<=t.length;i++){
@@ -561,7 +698,7 @@ function selLine(i){const L=S.line;if(!L||L.done)return;L.sel=Math.max(0,Math.mi
 function moveSel(d){const L=S.line;if(L.sel<0)selLine(d>0?0:L.tl.length);else selLine(L.sel+d)}
 function placeLine(i){
  const L=S.line;if(!L||L.done||!L.cur)return;if(i==null)i=L.sel;if(i<0)return;
- const f=L.cur,t=L.tl,k=L.k,tol=LK[k].tol||1,le=(a,b)=>a<=b*tol+1e-9,fits=j=>(j===0||le(t[j-1][k],f[k]))&&(j===t.length||le(f[k],t[j][k])),m=$('#msg');
+ const f=L.cur,t=L.tl,k=L.k,X=LK[k],v=X.f||k,tol=X.tol||1,add=X.add||0,le=(a,b)=>a<=b*tol+add+1e-9,fits=j=>(j===0||le(t[j-1][v],f[v]))&&(j===t.length||le(f[v],t[j][v])),m=$('#msg');
  if(fits(i)){
   t.splice(i,0,f);L.score++;L.fresh=i;if(L.score>S.lbest){S.lbest=L.score;store.set(LK[k].key,S.lbest)}
   m.className='msg good';m.textContent='Right. '+LK[k].say(f);dealLine();
@@ -573,7 +710,8 @@ function placeLine(i){
 }
 function lineOver(all){
  const n=S.line.score;
- const txt='Higher or Lower: Movies · '+LK[S.line.k].name+'\n'+(all?'Placed every film, ':'')+(n===1?'1 film':n+' films')+' placed in a row'+(n===S.lbest&&n>0?' (my best)':'');
+ const nn=S.line.k.length>1?(S.line.k[0]==='d'?['director','directors']:['actor','actors']):['film','films'];
+ const txt='Higher or Lower: Movies · '+LK[S.line.k].name+'\n'+(all?'Placed every '+nn[0]+', ':'')+(n===1?'1 '+nn[0]:n+' '+nn[1])+' placed in a row'+(n===S.lbest&&n>0?' (my best)':'');
  $('#panel').innerHTML='<div class="panel"><h2>'+(n===1?'1 placed':n+' placed')+'</h2><div>Best: '+S.lbest+'</div>'+copyBtn(txt)+'<div class="hl-row"><button class="btn" id="again">Play again</button><button class="btn ghost" id="cp">Copy score</button></div></div>';
  $('#again').onclick=startLine;bindCopy(txt);S.busy=true;S.go=startLine;
 }
@@ -581,22 +719,24 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 function setMode(m){
  clearTimeout(S.timer);S.mode=m;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
- $('#cats').hidden=m!=='streak';$('#pairs').hidden=m!=='streak';$('#lineBox').hidden=m!=='line'&&m!=='money';$('#lineBy').hidden=m!=='line';
- SEC.querySelector('.keys').textContent=m==='money'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Grosses within 5% of each other count as a tie, so either side is right.':m==='line'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Films with the same year or rating can go either side of each other.':m==='rank'?'Drag a film by its title, or use the arrows. Enter locks in, then goes on.':'Left and right arrow keys pick a film. Enter goes on.';
+ $('#cats').hidden=m!=='streak';$('#pairs').hidden=m!=='streak';$('#lineBox').hidden=!LINE(m);$('#lineBy').hidden=m!=='line';$('#peopleBy').hidden=!PEOPLE(m);
+ document.querySelectorAll('[data-pk=n]').forEach(b=>b.textContent=m==='act'?'Film credits':'Films directed');
+ SEC.querySelector('.keys').textContent=PEOPLE(m)?'Tap a gap to choose where they go, then tap it again to place them. Up and down arrows move between gaps, Enter places. Figures are rough counts compiled to late 2025, so close calls count either way: box office within 10%, '+(m==='act'?'film credits within 10% or 2':'film counts within 10% or 1')+', and the same Oscar count or debut year. Box office is the worldwide gross of the films '+(m==='act'?'they appeared in, voice roles included':'they directed')+', and Oscars count competitive wins in any category.':m==='money'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Grosses within 5% of each other count as a tie, so either side is right.':m==='line'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Films with the same year or rating can go either side of each other.':m==='rank'?'Drag a film by its title, or use the arrows. Enter locks in, then goes on.':'Left and right arrow keys pick a film. Enter goes on.';
  if(m==='streak')restart();
  else if(m==='rank')nextRank();
- else if(m==='line'||m==='money')startLine();
+ else if(LINE(m))startLine();
  else{S.daily=buildDaily();if(S.daily.at>=5)dailyOver();else showDaily()}
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{S.lk=b.dataset.lk;store.set('line-k',S.lk);startLine()});
+document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{S.pk=b.dataset.pk;store.set('people-k',S.pk);startLine()});
 document.querySelectorAll('[data-stay]').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.stay==='1')===S.stay);b.onclick=()=>{S.stay=b.dataset.stay==='1';store.set('stay',S.stay?1:0);document.querySelectorAll('[data-stay]').forEach(x=>x.setAttribute('aria-pressed',x===b));restart()}});
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{S.cat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));restart()});
 C.forEach((c,i)=>c.onclick=()=>choose(i));
 addEventListener('keydown',e=>{
  if(SEC.hidden)return;
  if(e.target.closest&&e.target.closest('input,textarea'))return;
- if(S.mode==='line'||S.mode==='money'){const L=S.line;if(!L)return;
+ if(LINE(S.mode)){const L=S.line;if(!L)return;
   if(!L.done&&(e.key==='ArrowUp'||e.key==='ArrowDown')){moveSel(e.key==='ArrowUp'?-1:1);e.preventDefault()}
   else if(e.key==='Enter'&&!L.done&&L.sel>=0&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){placeLine();e.preventDefault()}
   else if(e.key==='Enter'&&L.done&&S.go&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){S.go();e.preventDefault()}
