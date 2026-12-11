@@ -80,6 +80,51 @@ h2{font-size:clamp(32px,4.2vw,46px);margin:0;font-weight:800;text-wrap:balance;m
 .empty{padding:30px 0;color:var(--mut)}
 footer{background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 footer p{margin:0 0 8px;max-width:80ch}
+/* Higher or Lower: two one-sheet posters under the Ledger's red band */
+.hl{--good:light-dark(#16804a,#36d78f);--bad:light-dark(#c8102e,#ff6b6b)}
+.hl-modes,.hl .cats{display:flex;flex-wrap:wrap;gap:8px}
+.hl .cats{gap:6px}
+.hl .chip{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.hl .chip[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.hl .cats .chip{font-size:14px;min-height:38px;padding:0 13px;font-weight:500}
+.hl .cats .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hl .card:focus-visible,.hl .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hl .q{text-align:center;font:800 clamp(28px,4.4vw,42px)/1.05 "Big Shoulders Display",Impact,sans-serif;margin:8px 0 4px;text-wrap:balance;min-height:1.1em}
+.hl .stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,22px);align-items:stretch;max-width:900px;width:100%;margin:0 auto}
+.hl .vs{align-self:center;font:800 30px "Big Shoulders Display",sans-serif;color:var(--mut);text-transform:uppercase}
+.hl .card{position:relative;border:0;padding:0;border-radius:14px;cursor:pointer;text-align:left;background:#1b0409;color:#fff;box-shadow:0 14px 34px #0004,0 0 0 1px #ffffff14 inset;overflow:hidden;aspect-ratio:2/3;max-height:62vh;width:100%;transition:transform .18s ease,box-shadow .18s}
+.hl .card:hover:not([disabled]){transform:translateY(-4px)}
+.hl .card[disabled]{cursor:default}
+.hl .poster{position:absolute;inset:0}
+.hl .hl-big{position:absolute;right:-6%;bottom:-14%;font:900 clamp(160px,30vw,320px)/1 "Big Shoulders Display",sans-serif;color:#ffffff12;pointer-events:none}
+.hl .light{position:absolute;inset:0;background:radial-gradient(90% 60% at 30% 0%,#ffffff2e,transparent 60%),linear-gradient(180deg,transparent 40%,#0009)}
+.hl .ttl{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 18px;font:800 clamp(24px,4.2vw,42px)/.98 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 12px #000a}
+.hl .val{position:absolute;left:12px;right:12px;top:14px;text-align:center;font:900 clamp(30px,6vw,56px)/1 "Big Shoulders Display",sans-serif;color:var(--gold);text-shadow:0 2px 14px #000c;opacity:0;transform:translateY(-8px);transition:.3s}
+.hl .val small{display:block;font:600 12px Figtree,sans-serif;color:#ffffffcc;margin-top:4px;text-shadow:none}
+.hl .card.show .val{opacity:1;transform:none}
+.hl .card.win{box-shadow:0 0 0 4px var(--good),0 14px 34px #0004}
+.hl .card.lose{box-shadow:0 0 0 4px var(--bad),0 14px 34px #0004}
+.hl .card .tag{position:absolute;left:12px;top:12px;font:700 11px Figtree,sans-serif;background:#000a;padding:3px 8px;border-radius:999px;opacity:0}
+.hl .card.picked .tag{opacity:1}
+.hl .strip{display:flex;justify-content:center;align-items:center;gap:28px;flex-wrap:wrap;min-height:48px}
+.hl .stat{text-align:center}.hl .stat b{display:block;font:800 36px/1 "Big Shoulders Display",sans-serif;color:var(--red)}.hl .stat span{font-size:13px;color:var(--mut)}
+.hl .dots{display:flex;gap:6px}.hl .dots i{width:14px;height:14px;border-radius:4px;background:var(--line)}.hl .dots i.y{background:var(--good)}.hl .dots i.n{background:var(--bad)}.hl .dots i.c{outline:2px solid var(--gold)}
+.hl .btn{font:700 15px Figtree,sans-serif;min-height:46px;border-radius:999px;border:0;padding:0 22px;cursor:pointer;background:var(--red);color:#fff}
+.hl .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.hl .msg{text-align:center;font-weight:600;min-height:1.6em}
+.hl .msg.good{color:var(--good)}.hl .msg.bad{color:var(--bad)}
+.hl .panel{max-width:560px;width:100%;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.hl .panel h2{font-size:38px;margin:0 0 6px;max-width:none}
+.hl .hl-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.hl .recap{list-style:none;padding:0;margin:12px 0 0;text-align:left;font-size:14px}
+.hl .recap li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.hl .recap .k{color:var(--mut)}
+.hl pre.share{white-space:pre-wrap;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px/1.5 Figtree,sans-serif;margin:12px 0 0;user-select:all}
+.hl .keys{font-size:12px;color:var(--mut);text-align:center}
+.hl #panel:empty{display:none}
+#v-higher-or-lower{display:grid;gap:16px}
+@media(max-width:600px){.hl .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hl .vs{display:none}.hl .card{max-height:none}.hl .ttl{padding:12px;font-size:clamp(22px,7vw,32px)}.hl .keys{display:none}}
+@media(prefers-reduced-motion:reduce){.hl .card,.hl .val{transition:none}}
 [hidden]{display:none!important}
 @media(max-width:720px){.row{grid-template-columns:2.2em minmax(0,1fr) max-content}.row .bar{grid-column:2/4;grid-row:2;margin-top:6px;height:14px}.rk{font-size:20px}.cols{height:150px;gap:2px}.ticks{gap:2px}}
 @media(prefers-reduced-motion:no-preference){.bar{animation:grow .6s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
@@ -100,6 +145,7 @@ footer p{margin:0 0 8px;max-width:80ch}
       <a href="#by-year" data-v="by-year">By year</a>
       <a href="#by-country" data-v="by-country">By country</a>
       <a href="#adjusted" data-v="adjusted">Inflation-adjusted</a>
+      <a href="#higher-or-lower" data-v="higher-or-lower">Higher or Lower</a>
     </nav>
   </div>
 </header>
@@ -153,6 +199,34 @@ footer p{margin:0 0 8px;max-width:80ch}
       <div class="legend"><span><i style="background:var(--red)"></i>Adjusted gross</span><span><i style="background:var(--gold)"></i>Nominal gross</span></div>
       <ol class="board" id="adjBoard"></ol>
     </section>
+
+    <section id="v-higher-or-lower" class="view hl" hidden>
+      <div class="head">
+        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts.</p></div>
+      </div>
+<div class="hl-modes" role="group" aria-label="Mode">
+       <button class="chip" data-mode="streak" aria-pressed="true">Streak</button>
+       <button class="chip" data-mode="daily" aria-pressed="false">Daily five</button>
+      </div>
+      <div class="cats" id="cats" role="group" aria-label="Questions">
+       <button class="chip" data-cat="mix" aria-pressed="true">Mixed</button>
+       <button class="chip" data-cat="i" aria-pressed="false">IMDb rating</button>
+       <button class="chip" data-cat="y" aria-pressed="false">Release year</button>
+       <button class="chip" data-cat="b" aria-pressed="false">Box office</button>
+       <button class="chip" data-cat="r" aria-pressed="false">Runtime</button>
+      </div>
+      <div class="q" id="q" aria-live="polite">Loading…</div>
+      <div class="stage" id="stage">
+       <button class="card" id="c0" aria-label=""></button>
+       <div class="vs">vs</div>
+       <button class="card" id="c1" aria-label=""></button>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="strip" id="strip"></div>
+      <div class="keys">Left and right arrow keys pick a film. Enter goes on.</div>
+      <div id="panel"></div>
+      <p class="note">388 popular films. IMDb ratings and runtimes as listed on IMDb in December 2026; most were compiled rather than checked one by one, so a few can be off by a tenth or a minute. Box office here is worldwide gross in US dollars, not adjusted for inflation, and can differ slightly from the charts above.</p>
+    </section>
   </div>
 </main>
 
@@ -163,6 +237,152 @@ footer p{margin:0 0 8px;max-width:80ch}
   </div>
 </footer>
 
+<script>
+/* Higher or Lower: Movies */
+{
+const F=[{"t":"The Shawshank Redemption","y":1994,"r":142,"i":9.3,"b":73,"vi":1},{"t":"The Godfather","y":1972,"r":175,"i":9.2,"vi":1},{"t":"The Dark Knight","y":2008,"r":152,"i":9.1,"b":1008,"vi":1,"vb":1,"vy":1},{"t":"The Godfather Part II","y":1974,"r":202,"i":9.0,"vi":1},{"t":"The Lord of the Rings: The Return of the King","y":2003,"r":201,"i":9.0,"b":1148,"vi":1,"vb":1,"vy":1},{"t":"12 Angry Men","y":1957,"r":96,"i":9.0,"vi":1},{"t":"Schindler's List","y":1993,"r":195,"i":9.0,"b":322,"vi":1},{"t":"The Lord of the Rings: The Fellowship of the Ring","y":2001,"r":178,"i":8.9,"b":888,"vi":1},{"t":"Pulp Fiction","y":1994,"r":154,"i":8.8,"b":214,"vi":1},{"t":"The Lord of the Rings: The Two Towers","y":2002,"r":179,"i":8.8,"b":949,"vi":1,"vb":1,"vy":1},{"t":"The Good, the Bad and the Ugly","y":1966,"r":178,"i":8.8,"vi":1},{"t":"Forrest Gump","y":1994,"r":142,"i":8.8,"b":678,"vi":1},{"t":"Inception","y":2010,"r":148,"i":8.8,"b":839,"vi":1},{"t":"Fight Club","y":1999,"r":139,"i":8.8,"b":101,"vi":1},{"t":"The Empire Strikes Back","y":1980,"r":124,"i":8.7,"b":550,"vi":1,"vb":1,"vy":1},{"t":"The Matrix","y":1999,"r":136,"i":8.7,"b":467,"vi":1},{"t":"Interstellar","y":2014,"r":169,"i":8.7,"b":760,"vi":1},{"t":"Goodfellas","y":1990,"r":145,"i":8.7,"b":47,"vi":1},{"t":"One Flew Over the Cuckoo's Nest","y":1975,"r":133,"i":8.6,"vi":1},{"t":"Se7en","y":1995,"r":127,"i":8.6,"b":327,"vi":1},{"t":"It's a Wonderful Life","y":1946,"r":130,"i":8.6,"vi":1},{"t":"The Silence of the Lambs","y":1991,"r":118,"i":8.6,"b":273,"vi":1},{"t":"Saving Private Ryan","y":1998,"r":169,"i":8.6,"b":482,"vi":1},{"t":"Seven Samurai","y":1954,"r":207,"i":8.6,"vi":1},{"t":"The Green Mile","y":1999,"r":189,"i":8.6,"b":287,"vi":1},{"t":"City of God","y":2002,"r":130,"i":8.6,"vi":1},{"t":"Life Is Beautiful","y":1997,"r":116,"i":8.6,"b":230,"vi":1},{"t":"Terminator 2: Judgment Day","y":1991,"r":137,"i":8.6,"b":524,"vi":1,"vb":1,"vy":1},{"t":"Back to the Future","y":1985,"r":116,"i":8.5,"b":402,"vi":1,"vb":1,"vy":1},{"t":"Star Wars: A New Hope","y":1977,"r":121,"i":8.6,"b":775,"vi":1,"vb":1,"vy":1},{"t":"Gladiator","y":2000,"r":155,"i":8.5,"b":465,"vi":1},{"t":"Spirited Away","y":2001,"r":124,"i":8.6,"b":395,"vi":1},{"t":"The Pianist","y":2002,"r":150,"i":8.5,"b":120,"vi":1},{"t":"Parasite","y":2019,"r":132,"i":8.5,"b":262,"vi":1},{"t":"Grave of the Fireflies","y":1988,"r":88,"i":8.5,"vi":1},{"t":"Léon: The Professional","y":1994,"r":110,"i":8.5},{"t":"The Lion King","y":1994,"r":88,"i":8.5,"b":971,"vb":1,"vy":1},{"t":"The Departed","y":2006,"r":151,"i":8.5,"b":291},{"t":"The Prestige","y":2006,"r":130,"i":8.5,"b":110},{"t":"Whiplash","y":2014,"r":106,"i":8.5,"b":49},{"t":"American History X","y":1998,"r":119,"i":8.5},{"t":"The Usual Suspects","y":1995,"r":106,"i":8.5},{"t":"Psycho","y":1960,"r":109,"i":8.5},{"t":"Casablanca","y":1942,"r":102,"i":8.5},{"t":"Rear Window","y":1954,"r":112,"i":8.5},{"t":"The Intouchables","y":2011,"r":112,"i":8.5,"b":427},{"t":"Django Unchained","y":2012,"r":165,"i":8.5,"b":426},{"t":"Alien","y":1979,"r":117,"i":8.5},{"t":"Apocalypse Now","y":1979,"r":147,"i":8.4},{"t":"Memento","y":2000,"r":113,"i":8.4,"b":40},{"t":"Raiders of the Lost Ark","y":1981,"r":115,"i":8.4,"b":390,"vb":1,"vy":1},{"t":"WALL·E","y":2008,"r":98,"i":8.4,"b":521},{"t":"The Shining","y":1980,"r":146,"i":8.4},{"t":"Avengers: Infinity War","y":2018,"r":149,"i":8.4,"b":2048,"vb":1,"vy":1},{"t":"Avengers: Endgame","y":2019,"r":181,"i":8.4,"b":2798,"vb":1,"vy":1},{"t":"Spider-Man: Into the Spider-Verse","y":2018,"r":117,"i":8.4,"b":384},{"t":"Spider-Man: Across the Spider-Verse","y":2023,"r":140,"i":8.5,"b":691},{"t":"Dune: Part Two","y":2024,"r":166,"i":8.5,"b":715},{"t":"Inglourious Basterds","y":2009,"r":153,"i":8.4,"b":321},{"t":"Dr. Strangelove","y":1964,"r":95,"i":8.4},{"t":"Aliens","y":1986,"r":137,"i":8.4},{"t":"Amadeus","y":1984,"r":160,"i":8.4},{"t":"Coco","y":2017,"r":105,"i":8.4,"b":814},{"t":"Your Name","y":2016,"r":106,"i":8.4,"b":380},{"t":"The Dark Knight Rises","y":2012,"r":164,"i":8.4,"b":1081,"vb":1,"vy":1},{"t":"Oppenheimer","y":2023,"r":180,"i":8.3,"b":975},{"t":"Joker","y":2019,"r":122,"i":8.3,"b":1074,"vb":1,"vy":1},{"t":"Toy Story","y":1995,"r":81,"i":8.3,"b":385,"vb":1,"vy":1},{"t":"Toy Story 3","y":2010,"r":103,"i":8.3,"b":1067,"vb":1,"vy":1},{"t":"Up","y":2009,"r":96,"i":8.3,"b":735},{"t":"Good Will Hunting","y":1997,"r":126,"i":8.3,"b":226},{"t":"Braveheart","y":1995,"r":178,"i":8.3,"b":213},{"t":"American Beauty","y":1999,"r":122,"i":8.3,"b":356},{"t":"Return of the Jedi","y":1983,"r":131,"i":8.3,"b":482,"vb":1,"vy":1},{"t":"Reservoir Dogs","y":1992,"r":99,"i":8.3},{"t":"Citizen Kane","y":1941,"r":119,"i":8.3},{"t":"Vertigo","y":1958,"r":128,"i":8.3},{"t":"North by Northwest","y":1959,"r":136,"i":8.3},{"t":"Lawrence of Arabia","y":1962,"r":218,"i":8.3},{"t":"2001: A Space Odyssey","y":1968,"r":149,"i":8.3},{"t":"Singin' in the Rain","y":1952,"r":103,"i":8.3},{"t":"Scarface","y":1983,"r":170,"i":8.3},{"t":"Heat","y":1995,"r":170,"i":8.3,"b":187},{"t":"The Sting","y":1973,"r":129,"i":8.3},{"t":"Requiem for a Dream","y":2000,"r":102,"i":8.3},{"t":"Eternal Sunshine of the Spotless Mind","y":2004,"r":108,"i":8.3,"b":74},{"t":"Amélie","y":2001,"r":122,"i":8.3,"b":174},{"t":"Princess Mononoke","y":1997,"r":134,"i":8.3},{"t":"Oldboy","y":2003,"r":120,"i":8.3},{"t":"Batman Begins","y":2005,"r":140,"i":8.2,"b":373},{"t":"Jurassic Park","y":1993,"r":127,"i":8.2,"b":1038,"vb":1,"vy":1},{"t":"Spider-Man: No Way Home","y":2021,"r":148,"i":8.2,"b":1923,"vb":1,"vy":1},{"t":"Top Gun: Maverick","y":2022,"r":130,"i":8.2,"b":1503,"vb":1,"vy":1},{"t":"Finding Nemo","y":2003,"r":100,"i":8.2,"b":941},{"t":"Die Hard","y":1988,"r":132,"i":8.2,"b":140},{"t":"Indiana Jones and the Last Crusade","y":1989,"r":127,"i":8.2,"b":474,"vb":1,"vy":1},{"t":"The Sixth Sense","y":1999,"r":107,"i":8.2,"b":673},{"t":"The Wolf of Wall Street","y":2013,"r":180,"i":8.2,"b":407},{"t":"Shutter Island","y":2010,"r":138,"i":8.2,"b":295},{"t":"Kill Bill: Vol. 1","y":2003,"r":111,"i":8.2,"b":180},{"t":"No Country for Old Men","y":2007,"r":122,"i":8.2,"b":172},{"t":"The Truman Show","y":1998,"r":103,"i":8.2,"b":264},{"t":"A Beautiful Mind","y":2001,"r":135,"i":8.2,"b":317},{"t":"1917","y":2019,"r":119,"i":8.2,"b":385},{"t":"Green Book","y":2018,"r":130,"i":8.2,"b":322},{"t":"Howl's Moving Castle","y":2004,"r":119,"i":8.2,"b":236},{"t":"A Clockwork Orange","y":1971,"r":136,"i":8.2},{"t":"Taxi Driver","y":1976,"r":114,"i":8.2},{"t":"Full Metal Jacket","y":1987,"r":116,"i":8.2},{"t":"Gone with the Wind","y":1939,"r":238,"i":8.2},{"t":"Some Like It Hot","y":1959,"r":121,"i":8.2},{"t":"Unforgiven","y":1992,"r":130,"i":8.2,"b":159},{"t":"Monty Python and the Holy Grail","y":1975,"r":91,"i":8.2},{"t":"Pan's Labyrinth","y":2006,"r":118,"i":8.2},{"t":"Snatch","y":2000,"r":104,"i":8.2,"b":84},{"t":"There Will Be Blood","y":2007,"r":158,"i":8.2,"b":76},{"t":"The Thing","y":1982,"r":109,"i":8.2},{"t":"Catch Me If You Can","y":2002,"r":141,"i":8.1,"b":352},{"t":"Monsters, Inc.","y":2001,"r":92,"i":8.1,"b":579},{"t":"Ratatouille","y":2007,"r":111,"i":8.1,"b":624},{"t":"Inside Out","y":2015,"r":95,"i":8.1,"b":858},{"t":"How to Train Your Dragon","y":2010,"r":98,"i":8.1,"b":495},{"t":"Harry Potter and the Deathly Hallows – Part 2","y":2011,"r":130,"i":8.1,"b":1342,"vb":1,"vy":1},{"t":"Pirates of the Caribbean: The Curse of the Black Pearl","y":2003,"r":143,"i":8.1,"b":654},{"t":"Logan","y":2017,"r":137,"i":8.1,"b":619},{"t":"Mad Max: Fury Road","y":2015,"r":120,"i":8.1,"b":380},{"t":"The Terminator","y":1984,"r":107,"i":8.1,"b":78},{"t":"Jaws","y":1975,"r":124,"i":8.1,"b":495,"vb":1,"vy":1},{"t":"Gone Girl","y":2014,"r":149,"i":8.1,"b":370},{"t":"Prisoners","y":2013,"r":153,"i":8.1,"b":122},{"t":"Blade Runner","y":1982,"r":117,"i":8.1},{"t":"The Big Lebowski","y":1998,"r":117,"i":8.1,"b":47},{"t":"Fargo","y":1996,"r":98,"i":8.1,"b":60},{"t":"The Grand Budapest Hotel","y":2014,"r":99,"i":8.1,"b":173},{"t":"Ford v Ferrari","y":2019,"r":152,"i":8.1,"b":225},{"t":"12 Years a Slave","y":2013,"r":134,"i":8.1,"b":188},{"t":"Spotlight","y":2015,"r":129,"i":8.1,"b":98},{"t":"Rocky","y":1976,"r":120,"i":8.1,"b":225,"vb":1,"vy":1},{"t":"Raging Bull","y":1980,"r":129,"i":8.1},{"t":"The Wizard of Oz","y":1939,"r":102,"i":8.1},{"t":"Chinatown","y":1974,"r":130,"i":8.1},{"t":"Platoon","y":1986,"r":120,"i":8.1,"b":138},{"t":"Stand by Me","y":1986,"r":89,"i":8.1,"b":52},{"t":"Trainspotting","y":1996,"r":93,"i":8.1},{"t":"V for Vendetta","y":2005,"r":132,"i":8.1,"b":134},{"t":"Gran Torino","y":2008,"r":116,"i":8.1,"b":270},{"t":"Million Dollar Baby","y":2004,"r":132,"i":8.1,"b":217},{"t":"Hacksaw Ridge","y":2016,"r":139,"i":8.1,"b":180},{"t":"Rush","y":2013,"r":123,"i":8.1,"b":98},{"t":"The Avengers","y":2012,"r":143,"i":8.0,"b":1519,"vb":1,"vy":1},{"t":"Guardians of the Galaxy","y":2014,"r":121,"i":8.0,"b":773},{"t":"Deadpool","y":2016,"r":108,"i":8.0,"b":783},{"t":"Zootopia","y":2016,"r":108,"i":8.0,"b":1025},{"t":"The Incredibles","y":2004,"r":115,"i":8.0,"b":632},{"t":"Aladdin","y":1992,"r":90,"i":8.0,"b":504,"vb":1,"vy":1},{"t":"Beauty and the Beast","y":1991,"r":84,"i":8.0,"b":441},{"t":"Dune","y":2021,"r":155,"i":8.0,"b":434},{"t":"Casino Royale","y":2006,"r":144,"i":8.0,"b":616},{"t":"The Martian","y":2015,"r":144,"i":8.0,"b":630},{"t":"The Revenant","y":2015,"r":156,"i":8.0,"b":533},{"t":"Blade Runner 2049","y":2017,"r":164,"i":8.0,"b":276},{"t":"La La Land","y":2016,"r":128,"i":8.0,"b":472},{"t":"The King's Speech","y":2010,"r":118,"i":8.0,"b":427},{"t":"Slumdog Millionaire","y":2008,"r":120,"i":8.0,"b":378},{"t":"Black Swan","y":2010,"r":108,"i":8.0,"b":329},{"t":"Groundhog Day","y":1993,"r":101,"i":8.0,"b":71},{"t":"Soul","y":2020,"r":100,"i":8.0},{"t":"Avatar","y":2009,"r":162,"i":7.9,"b":2924,"vb":1,"vy":1},{"t":"Titanic","y":1997,"r":194,"i":7.9,"b":2258,"vb":1,"vy":1},{"t":"Iron Man","y":2008,"r":126,"i":7.9,"b":585},{"t":"Guardians of the Galaxy Vol. 3","y":2023,"r":150,"i":7.9,"b":846},{"t":"Thor: Ragnarok","y":2017,"r":130,"i":7.9,"b":856},{"t":"Harry Potter and the Prisoner of Azkaban","y":2004,"r":142,"i":7.9,"b":797},{"t":"E.T. the Extra-Terrestrial","y":1982,"r":115,"i":7.9,"b":797,"vb":1,"vy":1},{"t":"Shrek","y":2001,"r":90,"i":7.9,"b":488},{"t":"Toy Story 2","y":1999,"r":92,"i":7.9,"b":497},{"t":"X-Men: Days of Future Past","y":2014,"r":132,"i":7.9,"b":748},{"t":"Edge of Tomorrow","y":2014,"r":113,"i":7.9,"b":371},{"t":"Bohemian Rhapsody","y":2018,"r":134,"i":7.9,"b":911},{"t":"Arrival","y":2016,"r":116,"i":7.9,"b":203},{"t":"Knives Out","y":2019,"r":130,"i":7.9,"b":312},{"t":"Star Wars: The Force Awakens","y":2015,"r":138,"i":7.8,"b":2068,"vb":1,"vy":1},{"t":"Rogue One: A Star Wars Story","y":2016,"r":133,"i":7.8,"b":1057,"vb":1,"vy":1},{"t":"Captain America: Civil War","y":2016,"r":147,"i":7.8,"b":1153,"vb":1,"vy":1},{"t":"The Batman","y":2022,"r":176,"i":7.8,"b":772},{"t":"The Hobbit: An Unexpected Journey","y":2012,"r":169,"i":7.8,"b":1017},{"t":"The Hobbit: The Desolation of Smaug","y":2013,"r":161,"i":7.8,"b":959},{"t":"Skyfall","y":2012,"r":143,"i":7.8,"b":1109,"vb":1,"vy":1},{"t":"Ghostbusters","y":1984,"r":105,"i":7.8,"b":370,"vb":1,"vy":1},{"t":"The Fugitive","y":1993,"r":130,"i":7.8,"b":369},{"t":"Predator","y":1987,"r":107,"i":7.8,"b":98},{"t":"Back to the Future Part II","y":1989,"r":108,"i":7.8,"b":332},{"t":"Big Hero 6","y":2014,"r":102,"i":7.8,"b":658},{"t":"Dunkirk","y":2017,"r":106,"i":7.8,"b":527},{"t":"The Social Network","y":2010,"r":120,"i":7.8,"b":225},{"t":"Cast Away","y":2000,"r":143,"i":7.8,"b":430},{"t":"Get Out","y":2017,"r":104,"i":7.8,"b":255},{"t":"Everything Everywhere All at Once","y":2022,"r":139,"i":7.8,"b":143},{"t":"The Hateful Eight","y":2015,"r":168,"i":7.8,"b":156},{"t":"The Notebook","y":2004,"r":123,"i":7.8,"b":118},{"t":"Poor Things","y":2023,"r":141,"i":7.8,"b":117},{"t":"Ferris Bueller's Day Off","y":1986,"r":103,"i":7.8,"b":70},{"t":"The Breakfast Club","y":1985,"r":97,"i":7.8,"b":51},{"t":"Captain America: The Winter Soldier","y":2014,"r":136,"i":7.7,"b":714},{"t":"Harry Potter and the Goblet of Fire","y":2005,"r":157,"i":7.7,"b":896,"vb":1,"vy":1},{"t":"Harry Potter and the Deathly Hallows – Part 1","y":2010,"r":146,"i":7.7,"b":977},{"t":"Mission: Impossible – Fallout","y":2018,"r":147,"i":7.7,"b":791},{"t":"Home Alone","y":1990,"r":103,"i":7.7,"b":477},{"t":"Toy Story 4","y":2019,"r":100,"i":7.7,"b":1073,"vb":1,"vy":1},{"t":"Tangled","y":2010,"r":100,"i":7.7,"b":592},{"t":"Gravity","y":2013,"r":91,"i":7.7,"b":723},{"t":"Zodiac","y":2007,"r":157,"i":7.7,"b":84},{"t":"Argo","y":2012,"r":120,"i":7.7,"b":232},{"t":"Birdman","y":2014,"r":119,"i":7.7,"b":103},{"t":"The Hangover","y":2009,"r":100,"i":7.7,"b":469},{"t":"Godzilla Minus One","y":2023,"r":124,"i":7.7,"b":116},{"t":"Halloween","y":1978,"r":91,"i":7.7},{"t":"Harry Potter and the Sorcerer's Stone","y":2001,"r":152,"i":7.6,"b":1009,"vb":1,"vy":1},{"t":"Harry Potter and the Half-Blood Prince","y":2009,"r":153,"i":7.6,"b":934},{"t":"Star Wars: Revenge of the Sith","y":2005,"r":140,"i":7.6,"b":868},{"t":"Moana","y":2016,"r":107,"i":7.6,"b":687},{"t":"Despicable Me","y":2010,"r":95,"i":7.6,"b":543},{"t":"Kung Fu Panda","y":2008,"r":92,"i":7.6,"b":632},{"t":"Once Upon a Time in Hollywood","y":2019,"r":161,"i":7.6,"b":377},{"t":"John Wick: Chapter 4","y":2023,"r":169,"i":7.6,"b":440},{"t":"A Star Is Born","y":2018,"r":136,"i":7.6,"b":436},{"t":"Sicario","y":2015,"r":121,"i":7.6,"b":85},{"t":"Superbad","y":2007,"r":113,"i":7.6,"b":170},{"t":"Killers of the Flower Moon","y":2023,"r":206,"i":7.6,"b":158},{"t":"Harry Potter and the Order of the Phoenix","y":2007,"r":138,"i":7.5,"b":942},{"t":"Spider-Man 2","y":2004,"r":127,"i":7.5,"b":789},{"t":"Incredibles 2","y":2018,"r":118,"i":7.5,"b":1243,"vb":1,"vy":1},{"t":"Inside Out 2","y":2024,"r":96,"i":7.5,"b":1699,"vi":1,"vb":1,"vy":1},{"t":"Avatar: The Way of Water","y":2022,"r":192,"i":7.5,"b":2334,"vb":1,"vy":1},{"t":"Deadpool & Wolverine","y":2024,"r":128,"i":7.5,"b":1338,"vb":1,"vy":1},{"t":"Doctor Strange","y":2016,"r":115,"i":7.5,"b":678},{"t":"Catching Fire","y":2013,"r":146,"i":7.5,"b":865},{"t":"The Conjuring","y":2013,"r":112,"i":7.5,"b":320},{"t":"A Quiet Place","y":2018,"r":90,"i":7.5,"b":341},{"t":"The Greatest Showman","y":2017,"r":105,"i":7.5,"b":435},{"t":"Indiana Jones and the Temple of Doom","y":1984,"r":118,"i":7.5,"b":333},{"t":"Total Recall","y":1990,"r":113,"i":7.5,"b":261},{"t":"Furiosa: A Mad Max Saga","y":2024,"r":148,"i":7.5,"b":174},{"t":"Beetlejuice","y":1988,"r":92,"i":7.5,"b":74},{"t":"Harry Potter and the Chamber of Secrets","y":2002,"r":161,"i":7.4,"b":880},{"t":"Pirates of the Caribbean: Dead Man's Chest","y":2006,"r":151,"i":7.4,"b":1066,"vb":1,"vy":1},{"t":"The Hobbit: The Battle of the Five Armies","y":2014,"r":144,"i":7.4,"b":962},{"t":"Spider-Man","y":2002,"r":121,"i":7.4,"b":826},{"t":"Spider-Man: Homecoming","y":2017,"r":133,"i":7.4,"b":880},{"t":"Spider-Man: Far From Home","y":2019,"r":129,"i":7.4,"b":1133,"vb":1,"vy":1},{"t":"Frozen","y":2013,"r":102,"i":7.4,"b":1290,"vb":1,"vy":1},{"t":"Mission: Impossible – Ghost Protocol","y":2011,"r":132,"i":7.4,"b":695},{"t":"John Wick","y":2014,"r":101,"i":7.4,"b":86},{"t":"Ready Player One","y":2018,"r":140,"i":7.4,"b":583},{"t":"Moonlight","y":2016,"r":111,"i":7.4,"b":65},{"t":"Shang-Chi and the Legend of the Ten Rings","y":2021,"r":132,"i":7.4,"b":432},{"t":"Wicked","y":2024,"r":160,"i":7.4,"b":756},{"t":"Scream","y":1996,"r":111,"i":7.4,"b":173},{"t":"Avengers: Age of Ultron","y":2015,"r":141,"i":7.3,"b":1403,"vb":1,"vy":1},{"t":"Black Panther","y":2018,"r":134,"i":7.3,"b":1347,"vb":1,"vy":1},{"t":"Wonder Woman","y":2017,"r":141,"i":7.3,"b":822},{"t":"Ant-Man","y":2015,"r":117,"i":7.3,"b":519},{"t":"Fast Five","y":2011,"r":130,"i":7.3,"b":626},{"t":"No Time to Die","y":2021,"r":163,"i":7.3,"b":774},{"t":"Tenet","y":2020,"r":150,"i":7.3,"b":365},{"t":"Shrek 2","y":2004,"r":93,"i":7.3,"b":933,"vb":1,"vy":1},{"t":"Despicable Me 2","y":2013,"r":98,"i":7.3,"b":971},{"t":"Men in Black","y":1997,"r":98,"i":7.3,"b":589},{"t":"Speed","y":1994,"r":116,"i":7.3,"b":350},{"t":"It","y":2017,"r":135,"i":7.3,"b":704},{"t":"Hereditary","y":2018,"r":127,"i":7.3,"b":82},{"t":"Dumb and Dumber","y":1994,"r":107,"i":7.3,"b":247},{"t":"Borat","y":2006,"r":84,"i":7.3,"b":262},{"t":"The Shape of Water","y":2017,"r":123,"i":7.3,"b":195},{"t":"Elvis","y":2022,"r":159,"i":7.3,"b":288},{"t":"Fantastic Beasts and Where to Find Them","y":2016,"r":132,"i":7.2,"b":816},{"t":"Finding Dory","y":2016,"r":97,"i":7.2,"b":1029},{"t":"The Hunger Games","y":2012,"r":142,"i":7.2,"b":695},{"t":"The Matrix Reloaded","y":2003,"r":138,"i":7.2,"b":741},{"t":"King Kong","y":2005,"r":187,"i":7.2,"b":562},{"t":"I Am Legend","y":2007,"r":101,"i":7.2,"b":585},{"t":"The Passion of the Christ","y":2004,"r":127,"i":7.2,"b":612},{"t":"Encanto","y":2021,"r":102,"i":7.2,"b":256},{"t":"21 Jump Street","y":2012,"r":109,"i":7.2,"b":201},{"t":"The Suicide Squad","y":2021,"r":132,"i":7.2,"b":168},{"t":"Iron Man 3","y":2013,"r":130,"i":7.1,"b":1215,"vb":1,"vy":1},{"t":"Man of Steel","y":2013,"r":143,"i":7.1,"b":670},{"t":"Pirates of the Caribbean: At World's End","y":2007,"r":169,"i":7.1,"b":961,"vb":1,"vy":1},{"t":"Beauty and the Beast (2017)","y":2017,"r":129,"i":7.1,"b":1264,"vb":1,"vy":1},{"t":"Furious 7","y":2015,"r":137,"i":7.1,"b":1515,"vb":1,"vy":1},{"t":"Jumanji","y":1995,"r":104,"i":7.1,"b":263},{"t":"Pretty Woman","y":1990,"r":119,"i":7.1,"b":463},{"t":"Ghost","y":1990,"r":127,"i":7.1,"b":506,"vb":1,"vy":1},{"t":"Mrs. Doubtfire","y":1993,"r":125,"i":7.1,"b":441},{"t":"Mean Girls","y":2004,"r":97,"i":7.1,"b":130},{"t":"Anchorman: The Legend of Ron Burgundy","y":2004,"r":94,"i":7.1,"b":90},{"t":"Elf","y":2003,"r":97,"i":7.1,"b":227},{"t":"Sing","y":2016,"r":108,"i":7.1,"b":634},{"t":"Free Guy","y":2021,"r":115,"i":7.1,"b":332},{"t":"Alien: Romulus","y":2024,"r":119,"i":7.1,"b":351},{"t":"The Super Mario Bros. Movie","y":2023,"r":92,"i":7.0,"b":1361,"vb":1,"vy":1},{"t":"Transformers","y":2007,"r":144,"i":7.0,"b":709},{"t":"Independence Day","y":1996,"r":145,"i":7.0,"b":817,"vb":1,"vy":1},{"t":"World War Z","y":2013,"r":116,"i":7.0,"b":540},{"t":"Wedding Crashers","y":2005,"r":119,"i":7.0,"b":288},{"t":"Wonka","y":2023,"r":116,"i":7.0,"b":634},{"t":"Top Gun","y":1986,"r":110,"i":6.9,"b":361,"vb":1,"vy":1},{"t":"Jurassic World","y":2015,"r":124,"i":6.9,"b":1672,"vb":1,"vy":1},{"t":"Star Wars: The Last Jedi","y":2017,"r":152,"i":6.9,"b":1333,"vb":1,"vy":1},{"t":"Solo: A Star Wars Story","y":2018,"r":135,"i":6.9,"b":393},{"t":"Aladdin (2019)","y":2019,"r":128,"i":6.9,"b":1054},{"t":"Doctor Strange in the Multiverse of Madness","y":2022,"r":126,"i":6.9,"b":956},{"t":"Jumanji: Welcome to the Jungle","y":2017,"r":119,"i":6.9,"b":962},{"t":"Pacific Rim","y":2013,"r":131,"i":6.9,"b":411},{"t":"The Devil Wears Prada","y":2006,"r":109,"i":6.9,"b":327},{"t":"Step Brothers","y":2008,"r":98,"i":6.9,"b":128},{"t":"Ted","y":2012,"r":106,"i":6.9,"b":549},{"t":"Frozen II","y":2019,"r":103,"i":6.8,"b":1450,"vb":1,"vy":1},{"t":"Barbie","y":2023,"r":114,"i":6.8,"b":1447,"vb":1,"vy":1},{"t":"The Lion King (2019)","y":2019,"r":118,"i":6.8,"b":1657,"vb":1,"vy":1},{"t":"Captain Marvel","y":2019,"r":123,"i":6.8,"b":1128,"vb":1,"vy":1},{"t":"Aquaman","y":2018,"r":143,"i":6.8,"b":1149,"vb":1,"vy":1},{"t":"Moana 2","y":2024,"r":100,"i":6.8,"b":1059,"vb":1,"vy":1},{"t":"Bridesmaids","y":2011,"r":125,"i":6.8,"b":288},{"t":"Us","y":2019,"r":116,"i":6.8,"b":256},{"t":"Spectre","y":2015,"r":148,"i":6.8,"b":880},{"t":"Black Widow","y":2021,"r":134,"i":6.7,"b":380},{"t":"Black Panther: Wakanda Forever","y":2022,"r":161,"i":6.7,"b":859},{"t":"The Matrix Revolutions","y":2003,"r":129,"i":6.7,"b":427},{"t":"Armageddon","y":1998,"r":151,"i":6.7,"b":554,"vb":1,"vy":1},{"t":"Beetlejuice Beetlejuice","y":2024,"r":105,"i":6.7,"b":452},{"t":"The Fate of the Furious","y":2017,"r":136,"i":6.6,"b":1239,"vb":1,"vy":1},{"t":"Pirates of the Caribbean: On Stranger Tides","y":2011,"r":136,"i":6.6,"b":1046},{"t":"Star Wars: Attack of the Clones","y":2002,"r":142,"i":6.6,"b":654},{"t":"The Da Vinci Code","y":2006,"r":149,"i":6.6,"b":760},{"t":"Kong: Skull Island","y":2017,"r":118,"i":6.6,"b":567},{"t":"Venom","y":2018,"r":112,"i":6.6,"b":856},{"t":"Gladiator II","y":2024,"r":148,"i":6.6,"b":462},{"t":"Star Wars: The Phantom Menace","y":1999,"r":136,"i":6.5,"b":1047,"vb":1,"vy":1},{"t":"Batman v Superman: Dawn of Justice","y":2016,"r":152,"i":6.5,"b":874},{"t":"Indiana Jones and the Dial of Destiny","y":2023,"r":154,"i":6.5,"b":384},{"t":"Mamma Mia!","y":2008,"r":108,"i":6.5,"b":611},{"t":"Night at the Museum","y":2006,"r":108,"i":6.5,"b":574},{"t":"War of the Worlds","y":2005,"r":116,"i":6.5,"b":604},{"t":"The Day After Tomorrow","y":2004,"r":124,"i":6.5,"b":552},{"t":"Twister","y":1996,"r":113,"i":6.5,"b":494},{"t":"Twisters","y":2024,"r":122,"i":6.5,"b":371},{"t":"Minions: The Rise of Gru","y":2022,"r":87,"i":6.5,"b":940},{"t":"Bad Boys for Life","y":2020,"r":124,"i":6.5,"b":426},{"t":"Sonic the Hedgehog","y":2020,"r":99,"i":6.5,"b":320},{"t":"Sonic the Hedgehog 2","y":2022,"r":122,"i":6.5,"b":405},{"t":"Minions","y":2015,"r":91,"i":6.4,"b":1159,"vb":1,"vy":1},{"t":"Star Wars: The Rise of Skywalker","y":2019,"r":141,"i":6.4,"b":1074,"vb":1,"vy":1},{"t":"Hancock","y":2008,"r":92,"i":6.4,"b":629},{"t":"Spider-Man 3","y":2007,"r":139,"i":6.3,"b":895},{"t":"Eternals","y":2021,"r":156,"i":6.3,"b":402},{"t":"Godzilla vs. Kong","y":2021,"r":113,"i":6.3,"b":470},{"t":"Kung Fu Panda 4","y":2024,"r":94,"i":6.3,"b":548},{"t":"Transformers: Dark of the Moon","y":2011,"r":154,"i":6.2,"b":1124,"vb":1,"vy":1},{"t":"Indiana Jones and the Kingdom of the Crystal Skull","y":2008,"r":122,"i":6.2,"b":791},{"t":"Thor: Love and Thunder","y":2022,"r":118,"i":6.2,"b":761},{"t":"Despicable Me 4","y":2024,"r":94,"i":6.2,"b":970},{"t":"Jurassic World: Fallen Kingdom","y":2018,"r":128,"i":6.1,"b":1308,"vb":1,"vy":1},{"t":"Justice League","y":2017,"r":120,"i":6.1,"b":658},{"t":"Transformers: Revenge of the Fallen","y":2009,"r":150,"i":6.0,"b":836},{"t":"Ant-Man and the Wasp: Quantumania","y":2023,"r":124,"i":6.0,"b":476},{"t":"Venom: The Last Dance","y":2024,"r":109,"i":6.0,"b":479},{"t":"Godzilla x Kong: The New Empire","y":2024,"r":115,"i":6.0,"b":572},{"t":"Suicide Squad","y":2016,"r":123,"i":5.9,"b":747},{"t":"2012","y":2009,"r":158,"i":5.8,"b":791},{"t":"Fast X","y":2023,"r":141,"i":5.8,"b":705},{"t":"Transformers: Age of Extinction","y":2014,"r":165,"i":5.6,"b":1104,"vb":1,"vy":1},{"t":"Jurassic World Dominion","y":2022,"r":147,"i":5.6,"b":1004},{"t":"The Matrix Resurrections","y":2021,"r":148,"i":5.6,"b":160},{"t":"Aquaman and the Lost Kingdom","y":2023,"r":124,"i":5.6,"b":434},{"t":"The Marvels","y":2023,"r":105,"i":5.5,"b":206},{"t":"The Twilight Saga: Breaking Dawn – Part 2","y":2012,"r":115,"i":5.5,"b":830},{"t":"Twilight","y":2008,"r":122,"i":5.3,"b":393},{"t":"Morbius","y":2022,"r":104,"i":5.2,"b":167},{"t":"Joker: Folie à Deux","y":2024,"r":138,"i":5.2,"b":207},{"t":"Fifty Shades of Grey","y":2015,"r":125,"i":4.2,"b":570},{"t":"Madame Web","y":2024,"r":116,"i":4.0,"b":100},{"t":"Spider-Man: Brand New Day","y":2026,"b":2451,"vb":1,"vy":1},{"t":"Avatar: Fire and Ash","y":2025,"b":1486,"vb":1,"vy":1},{"t":"Ne Zha 2","y":2025,"b":2218,"vb":1,"vy":1},{"t":"Zootopia 2","y":2025,"b":1867,"vb":1,"vy":1},{"t":"The Odyssey","y":2026,"b":1684,"vb":1,"vy":1},{"t":"Toy Story 5","y":2026,"b":1142,"vb":1,"vy":1}];
+const $=s=>document.querySelector(s);
+const SEC=$('#v-higher-or-lower');
+const money=v=>v>=1000?'$'+(v/1000).toFixed(2).replace(/0$/,'')+'B':'$'+v+'M';
+const rt=v=>Math.floor(v/60)+'h '+(v%60)+'m';
+const Q={
+ i:{ask:'Which has the higher IMDb rating?',lab:'IMDb rating',fmt:v=>v.toFixed(1)+' ★',hi:true,
+    ok:(a,b)=>Math.abs(a.i-b.i)>=((a.vi&&b.vi)?0.1:0.2)-1e-9,ease:(a,b)=>Math.abs(a.i-b.i)/1.5},
+ y:{ask:'Which came out first?',lab:'Released',fmt:v=>String(v),hi:false,ok:(a,b)=>a.y!==b.y,ease:(a,b)=>Math.abs(a.y-b.y)/30},
+ b:{ask:'Which made more at the worldwide box office?',lab:'Worldwide gross',fmt:money,hi:true,
+    ok:(a,b)=>Math.max(a.b,b.b)/Math.min(a.b,b.b)>=((a.vb&&b.vb)?1.05:1.25),ease:(a,b)=>Math.abs(Math.log(a.b/b.b))/1.4},
+ r:{ask:'Which one is longer?',lab:'Runtime',fmt:rt,hi:true,ok:(a,b)=>Math.abs(a.r-b.r)>=5,ease:(a,b)=>Math.abs(a.r-b.r)/60}
+};
+const KEYS=['i','y','b','r'];
+const has=(f,k)=>f[k]!=null;
+const store={get(k,d){try{const v=localStorage.getItem('holm-'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('holm-'+k,JSON.stringify(v))}catch{}}};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function pickPair(k,R,keep,diff,recent){
+ const pool=F.filter(f=>has(f,k)&&!recent.has(f.t));
+ const A=keep||pool[Math.floor(R()*pool.length)];
+ const c=[];for(let n=0;n<400&&c.length<40;n++){const B=pool[Math.floor(R()*pool.length)];if(B!==A&&!c.includes(B)&&Q[k].ok(A,B))c.push(B)}
+ if(!c.length)return null;
+ c.sort((x,y)=>Q[k].ease(A,y)-Q[k].ease(A,x));
+ const i=Math.min(c.length-1,Math.floor(diff*c.length*.75+R()*c.length*.3));
+ return[A,c[i]];
+}
+function paint(el,f){
+ const h=hash(f.t),h1=h%360,h2=(h1+30+(h>>9)%80)%360;
+ const ch=[...f.t.replace(/^The /,'')][0];
+ el.innerHTML='<div class="poster" style="background:linear-gradient(160deg,hsl('+h1+' 58% 34%),hsl('+h2+' 62% 13%))"><div class="hl-big"></div><div class="light"></div></div><div class="tag"></div><div class="val"></div><div class="ttl"></div>';
+ el.querySelector('.hl-big').textContent=ch;el.querySelector('.ttl').textContent=f.t;
+ el.className='card';el.disabled=false;el.setAttribute('aria-label',f.t);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function reveal(el,f,k){
+ const v=el.querySelector('.val'),q=Q[k],end=f[k];
+ const set=x=>{v.textContent=q.fmt(k==='i'?x:Math.round(x));const s=document.createElement('small');s.textContent=q.lab;v.append(s)};
+ el.classList.add('show');
+ if(reduce||k==='y'){set(end);return}
+ const t0=performance.now(),from=k==='i'?0:0;
+ const step=t=>{const p=Math.min(1,(t-t0)/650),e=1-(1-p)**3;set(k==='i'?Math.round((from+(end-from)*e)*10)/10:from+(end-from)*e);if(p<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+const S={mode:'streak',cat:'mix',pair:null,k:null,busy:false,streak:0,best:store.get('best',0),recent:[],daily:null,timer:0};
+const C=[$('#c0'),$('#c1')];
+function setQ(t){$('#q').textContent=t}
+function strip(){
+ const el=$('#strip');
+ if(S.mode==='streak')el.innerHTML='<div class="stat"><b>'+S.streak+'</b><span>Streak</span></div><div class="stat"><b>'+S.best+'</b><span>Best</span></div>';
+ else{const d=S.daily;el.innerHTML='<div class="dots" aria-label="Daily progress">'+d.pairs.map((_,i)=>'<i class="'+(d.res[i]==null?(i===d.at?'c':''):(d.res[i]?'y':'n'))+'"></i>').join('')+'</div>'}
+}
+function show(pair,k){
+ S.pair=pair;S.k=k;S.busy=false;$('#msg').textContent='';$('#msg').className='msg';$('#panel').innerHTML='';
+ $('#stage').hidden=false;setQ(Q[k].ask);pair.forEach((f,i)=>paint(C[i],f));strip();
+}
+function nextStreak(keep){
+ clearTimeout(S.timer);
+ const R=Math.random,d=Math.min(S.streak/14,.85);
+ const recent=new Set(S.recent.slice(-40));if(keep)recent.delete(keep.t);
+ let k=S.cat;
+ if(k==='mix'){const opts=KEYS.filter(x=>!keep||has(keep,x));const prev=S.k;const o2=opts.filter(x=>x!==prev);k=(o2.length?o2:opts)[Math.floor(R()*(o2.length?o2:opts).length)]}
+ if(keep&&!has(keep,k))keep=null;
+ let p=pickPair(k,R,keep,d,recent)||pickPair(k,R,null,d,new Set());
+ p.forEach(f=>S.recent.push(f.t));
+ show(p,k);
+}
+function choose(i){
+ if(S.busy||!S.pair)return;S.busy=true;
+ const [a,b]=S.pair,k=S.k,q=Q[k];
+ const better=q.hi?(a[k]>b[k]?0:1):(a[k]<b[k]?0:1);
+ const right=i===better;
+ C.forEach((c,j)=>{c.disabled=true;reveal(c,S.pair[j],k)});
+ C[i].classList.add('picked');C[i].querySelector('.tag').textContent='Your pick';
+ C[better].classList.add('win');if(!right)C[i].classList.add('lose');
+ const m=$('#msg');m.className='msg '+(right?'good':'bad');
+ if(S.mode==='streak'){
+  if(right){S.streak++;if(S.streak>S.best){S.best=S.streak;store.set('best',S.best)}m.textContent='Correct. '+S.pair[better].t+' stays on.';strip();
+   const go=()=>nextStreak(S.pair[better]);S.timer=setTimeout(go,1600);S.go=go}
+  else{m.textContent='Not this time.';S.go=null;over()}
+ }else{
+  const d=S.daily;d.res[d.at]=right?1:0;d.picks[d.at]=i;store.set('daily-'+d.date,{res:d.res,picks:d.picks});
+  m.textContent=right?'Correct.':'Not this time.';strip();
+  const go=()=>{d.at++;if(d.at<d.pairs.length)showDaily();else dailyOver()};
+  S.go=go;$('#panel').innerHTML='<div class="hl-row" style="justify-content:center;display:flex"><button class="btn" id="nx">'+(d.at<4?'Next pair':'See your score')+'</button></div>';$('#nx').onclick=go;
+ }
+}
+function copyBtn(txt){
+ return '<pre class="share">'+txt.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre>';
+}
+function bindCopy(txt){
+ const b=$('#cp');if(!b)return;
+ b.onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select the text above to copy'})}catch{b.textContent='Select the text above to copy'}};
+}
+function over(){
+ const n=S.streak,txt='Higher or Lower: Movies\nStreak of '+n+(n===S.best&&n>0?' (my best)':'');
+ $('#panel').innerHTML='<div class="panel"><h2>'+(n===1?'1 in a row':n+' in a row')+'</h2><div>Best: '+S.best+'</div>'+copyBtn(txt)+'<div class="hl-row"><button class="btn" id="again">Play again</button><button class="btn ghost" id="cp">Copy score</button></div></div>';
+ $('#again').onclick=restart;bindCopy(txt);S.go=restart;
+}
+function restart(){S.streak=0;S.recent=[];nextStreak(null)}
+function buildDaily(){
+ const date=today(),R=rng(hash('holm'+date));
+ const ks=[...KEYS];for(let i=ks.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}
+ ks.push(KEYS[Math.floor(R()*4)]);
+ const used=new Set(),pairs=[];
+ ks.forEach((k,n)=>{const p=pickPair(k,R,null,.25+n*.12,used);p.forEach(f=>used.add(f.t));if(R()<.5)p.reverse();pairs.push({k,p})});
+ const saved=store.get('daily-'+date,null);
+ return{date,pairs,res:saved?saved.res:[],picks:saved?saved.picks:[],at:saved?saved.res.filter(x=>x!=null).length:0};
+}
+function showDaily(){const d=S.daily,x=d.pairs[d.at];show(x.p,x.k);$('#q').textContent=(d.at+1)+' of 5 · '+Q[x.k].ask}
+function dailyOver(){
+ const d=S.daily,score=d.res.filter(Boolean).length,dt=new Date(d.date+'T12:00:00');
+ const nice=dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ const txt='Higher or Lower: Movies · '+nice+'\n'+d.res.map(r=>r?'🟩':'🟥').join('')+' '+score+'/5';
+ $('#stage').hidden=true;setQ("Today's five");$('#msg').textContent='';strip();
+ const rows=d.pairs.map((x,i)=>{const[a,b]=x.p,k=x.k,q=Q[k];const w=q.hi?(a[k]>b[k]?a:b):(a[k]<b[k]?a:b);
+  return'<li><span>'+(d.res[i]?'✓':'✗')+'</span><span><span class="k">'+esc(q.ask)+'</span><br>'+esc(a.t)+' ('+esc(q.fmt(a[k]))+') vs '+esc(b.t)+' ('+esc(q.fmt(b[k]))+'). Answer: <b>'+esc(w.t)+'</b></span></li>'}).join('');
+ $('#panel').innerHTML='<div class="panel"><h2>'+score+' out of 5</h2><div>New pairs tomorrow. Streak mode is always open.</div>'+copyBtn(txt)+'<div class="hl-row"><button class="btn ghost" id="cp">Copy score</button><button class="btn" id="tostreak">Play streak</button></div><ul class="recap">'+rows+'</ul></div>';
+ bindCopy(txt);$('#tostreak').onclick=()=>setMode('streak');S.go=null;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function setMode(m){
+ clearTimeout(S.timer);S.mode=m;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+ $('#cats').hidden=m!=='streak';
+ if(m==='streak')restart();
+ else{S.daily=buildDaily();if(S.daily.at>=5)dailyOver();else showDaily()}
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{S.cat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));restart()});
+C.forEach((c,i)=>c.onclick=()=>choose(i));
+addEventListener('keydown',e=>{
+ if(SEC.hidden)return;
+ if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(e.key==='ArrowLeft'||e.key==='1'){choose(0);e.preventDefault()}
+ else if(e.key==='ArrowRight'||e.key==='2'){choose(1);e.preventDefault()}
+ else if(e.key==='Enter'&&S.busy&&S.go&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){clearTimeout(S.timer);S.go();e.preventDefault()}
+});
+let started=false;
+window.HOL={open(){if(!started){started=true;setMode('streak')}}};
+}
+</script>
 <script>
 {
 /* title|year|worldwide $M|domestic $M|~ for estimate */
@@ -1188,12 +1408,12 @@ function render(){
   syncSeg();
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+st.view);
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===st.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  ({'all-time':renderAll,'by-year':renderYear,'by-country':renderCountry,'adjusted':renderAdj})[st.view]();
+  ({'all-time':renderAll,'by-year':renderYear,'by-country':renderCountry,'adjusted':renderAdj,'higher-or-lower':()=>window.HOL&&window.HOL.open()})[st.view]();
   save();
 }
 $('#ySel').innerHTML=YEARS.slice().reverse().map(y=>`<option>${y}</option>`).join('');
 $('#atN').value=String(st.n);$('#tix').value=st.tix;
-const route=()=>{const h=location.hash.slice(1);st.view=['all-time','by-year','by-country','adjusted'].includes(h)?h:'all-time';render()};
+const route=()=>{const h=location.hash.slice(1);st.view=['all-time','by-year','by-country','adjusted','higher-or-lower'].includes(h)?h:'all-time';render()};
 window.addEventListener('hashchange',route);
 $('#atMetric').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.metric=b.dataset.m;render()}});
 document.querySelectorAll('.adjSeg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.adj=b.dataset.a==='1';render()}}));
