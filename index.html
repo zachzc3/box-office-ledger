@@ -419,9 +419,11 @@ function dragRank(e,li){
  try{el.setPointerCapture(e.pointerId)}catch{}
  li.classList.add('drag');
  const mv=ev=>{
-  const dy=ev.clientY-y0,nx=li.nextElementSibling,pv=li.previousElementSibling;
-  if(nx&&dy>nx.offsetHeight/2+4){ol.insertBefore(nx,li);y0+=nx.offsetHeight+8;[a[idx],a[idx+1]]=[a[idx+1],a[idx]];idx++}
-  else if(pv&&dy<-(pv.offsetHeight/2+4)){ol.insertBefore(pv,li.nextSibling);y0-=pv.offsetHeight+8;[a[idx],a[idx-1]]=[a[idx-1],a[idx]];idx--}
+  for(let n=0;n<10;n++){
+   const dy=ev.clientY-y0,nx=li.nextElementSibling,pv=li.previousElementSibling;
+   if(nx&&dy>nx.offsetHeight/2+4){ol.insertBefore(nx,li);y0+=nx.offsetHeight+8;[a[idx],a[idx+1]]=[a[idx+1],a[idx]];idx++}
+   else if(pv&&dy<-(pv.offsetHeight/2+4)){ol.insertBefore(pv,li.nextSibling);y0-=pv.offsetHeight+8;[a[idx],a[idx-1]]=[a[idx-1],a[idx]];idx--}
+   else break}
   li.style.transform='translateY('+(ev.clientY-y0)+'px)';
  };
  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);drawRank()};
