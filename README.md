@@ -8,7 +8,7 @@ A single-page movie box office tracker. No build step, no dependencies: open `in
 - **By year** – top 10 for every year: worldwide 2000–2025, plus South Korea, India, China and Japan 2010–2025.
 - **By country** – all-time top 10 for 14 markets, each in its own currency or in tickets sold, as that market reports it.
 - **Inflation-adjusted** – US & Canada all-time chart by estimated tickets sold × an adjustable average ticket price.
-- **Higher or Lower** – a movie guessing game: two films, one question (IMDb rating, release year, worldwide gross or runtime). Streak mode plus a daily five that's the same for everyone each day. Its 388 films live in the `F` constant in the game's own `<script>` block.
+- **Higher or Lower** – a movie guessing game: two films, one question (IMDb rating, release year, worldwide gross or runtime). Streak mode, a daily five that's the same for everyone each day, and Release order, where you drag (or move with arrows) five films into the order they came out. Its 388 films live in the `F` constant in the game's own `<script>` block.
 
 ## Data
 

@@ -120,6 +120,22 @@ footer p{margin:0 0 8px;max-width:80ch}
 .hl .recap li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
 .hl .recap .k{color:var(--mut)}
 .hl pre.share{white-space:pre-wrap;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px/1.5 Figtree,sans-serif;margin:12px 0 0;user-select:all}
+.hl .rank-box{display:grid;gap:8px;max-width:640px;width:100%;margin:0 auto}
+.hl .rank-cap{text-align:center;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.hl .rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hl .rank li{display:grid;grid-template-columns:28px 1.6em minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-left:8px solid var(--sw,var(--line));border-radius:12px;background:var(--bg)}
+.hl .rank .grip{color:var(--mut);font-size:20px;text-align:center;cursor:grab;touch-action:none;user-select:none;min-height:44px;display:flex;align-items:center;justify-content:center}
+.hl .rank .rn{font:800 22px "Big Shoulders Display",Impact,sans-serif;color:var(--mut);text-align:right}
+.hl .rank .rt{font-weight:600;line-height:1.25;cursor:grab;touch-action:none;user-select:none}
+.hl .rank .rt small{display:block;font-weight:700;font-size:14px;color:var(--ink)}
+.hl .rank .mv{display:flex;gap:6px}
+.hl .rank .mv button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px Figtree,sans-serif;cursor:pointer}
+.hl .rank .mv button[disabled]{opacity:.35;cursor:default}
+.hl .rank li.drag{border-color:var(--gold);box-shadow:0 10px 24px #0003;position:relative;z-index:2}
+.hl .rank li.drag .grip,.hl .rank li.drag .rt{cursor:grabbing}
+.hl .rank li.ok{border-color:var(--good)}.hl .rank li.no{border-color:var(--bad)}
+.hl .rank .mark{font-weight:800;font-size:18px}.hl .rank li.ok .mark{color:var(--good)}.hl .rank li.no .mark{color:var(--bad)}
+.hl ol.recap li{grid-template-columns:3em minmax(0,1fr)}
 .hl .keys{font-size:12px;color:var(--mut);text-align:center}
 .hl #panel:empty{display:none}
 #v-higher-or-lower{display:grid;gap:16px}
@@ -202,11 +218,12 @@ footer p{margin:0 0 8px;max-width:80ch}
 
     <section id="v-higher-or-lower" class="view hl" hidden>
       <div class="head">
-        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts.</p></div>
+        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts. Or try Release order: put five films in order by the year they came out.</p></div>
       </div>
 <div class="hl-modes" role="group" aria-label="Mode">
        <button class="chip" data-mode="streak" aria-pressed="true">Streak</button>
        <button class="chip" data-mode="daily" aria-pressed="false">Daily five</button>
+       <button class="chip" data-mode="rank" aria-pressed="false">Release order</button>
       </div>
       <div class="cats" id="cats" role="group" aria-label="Questions">
        <button class="chip" data-cat="mix" aria-pressed="true">Mixed</button>
@@ -221,7 +238,8 @@ footer p{margin:0 0 8px;max-width:80ch}
        <div class="vs">vs</div>
        <button class="card" id="c1" aria-label=""></button>
       </div>
-      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="rank-box" id="rankBox" hidden><div class="rank-cap">Earliest</div><ol class="rank" id="rank"></ol><div class="rank-cap">Latest</div></div>
+       <div class="msg" id="msg" aria-live="polite"></div>
       <div class="strip" id="strip"></div>
       <div class="keys">Left and right arrow keys pick a film. Enter goes on.</div>
       <div id="panel"></div>
@@ -285,17 +303,18 @@ function reveal(el,f,k){
  const step=t=>{const p=Math.min(1,(t-t0)/650),e=1-(1-p)**3;set(k==='i'?Math.round((from+(end-from)*e)*10)/10:from+(end-from)*e);if(p<1)requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
-const S={mode:'streak',cat:'mix',pair:null,k:null,busy:false,streak:0,best:store.get('best',0),recent:[],daily:null,timer:0};
+const S={rstreak:0,rbest:store.get('rank-best',0),rank:null,mode:'streak',cat:'mix',pair:null,k:null,busy:false,streak:0,best:store.get('best',0),recent:[],daily:null,timer:0};
 const C=[$('#c0'),$('#c1')];
 function setQ(t){$('#q').textContent=t}
 function strip(){
  const el=$('#strip');
+ if(S.mode==='rank'){el.innerHTML='<div class="stat"><b>'+S.rstreak+'</b><span>Perfect in a row</span></div><div class="stat"><b>'+S.rbest+'</b><span>Best</span></div>';return}
  if(S.mode==='streak')el.innerHTML='<div class="stat"><b>'+S.streak+'</b><span>Streak</span></div><div class="stat"><b>'+S.best+'</b><span>Best</span></div>';
  else{const d=S.daily;el.innerHTML='<div class="dots" aria-label="Daily progress">'+d.pairs.map((_,i)=>'<i class="'+(d.res[i]==null?(i===d.at?'c':''):(d.res[i]?'y':'n'))+'"></i>').join('')+'</div>'}
 }
 function show(pair,k){
  S.pair=pair;S.k=k;S.busy=false;$('#msg').textContent='';$('#msg').className='msg';$('#panel').innerHTML='';
- $('#stage').hidden=false;setQ(Q[k].ask);pair.forEach((f,i)=>paint(C[i],f));strip();
+ $('#stage').hidden=false;$('#rankBox').hidden=true;setQ(Q[k].ask);pair.forEach((f,i)=>paint(C[i],f));strip();
 }
 function nextStreak(keep){
  clearTimeout(S.timer);
@@ -361,12 +380,72 @@ function dailyOver(){
  $('#panel').innerHTML='<div class="panel"><h2>'+score+' out of 5</h2><div>New pairs tomorrow. Streak mode is always open.</div>'+copyBtn(txt)+'<div class="hl-row"><button class="btn ghost" id="cp">Copy score</button><button class="btn" id="tostreak">Play streak</button></div><ul class="recap">'+rows+'</ul></div>';
  bindCopy(txt);$('#tostreak').onclick=()=>setMode('streak');S.go=null;
 }
+function nextRank(){
+ clearTimeout(S.timer);S.pair=null;S.busy=false;S.go=null;
+ $('#stage').hidden=true;$('#rankBox').hidden=false;$('#panel').innerHTML='';const m=$('#msg');m.textContent='';m.className='msg';
+ setQ('Put these in order, earliest first');
+ const recent=new Set(S.recent.slice(-60));
+ let pool=F.filter(f=>has(f,'y')&&!recent.has(f.t));if(pool.length<30)pool=F.filter(f=>has(f,'y'));
+ const R=Math.random;let gap=S.rstreak<2?6:S.rstreak<4?3:1,picks=[];
+ while(picks.length<5&&gap>=1){picks=[];for(let n=0;n<3000&&picks.length<5;n++){const f=pool[Math.floor(R()*pool.length)];if(!picks.includes(f)&&picks.every(p=>Math.abs(p.y-f.y)>=gap))picks.push(f)}gap--}
+ const sorted=a=>a.every((f,i)=>!i||a[i-1].y<f.y);
+ do{for(let i=picks.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[picks[i],picks[j]]=[picks[j],picks[i]]}}while(sorted(picks));
+ picks.forEach(f=>S.recent.push(f.t));
+ S.rank={items:picks,done:false,ok:[]};
+ drawRank();strip();
+ $('#panel').innerHTML='<div class="hl-row"><button class="btn" id="lock">Lock in</button></div>';$('#lock').onclick=lockRank;
+}
+function drawRank(focus){
+ const r=S.rank,ol=$('#rank');ol.textContent='';
+ r.items.forEach((f,i)=>{
+  const h=hash(f.t)%360,li=document.createElement('li');li.style.setProperty('--sw','hsl('+h+' 58% 42%)');
+  if(r.done)li.className=r.ok[i]?'ok':'no';
+  const g=document.createElement('span');g.className='grip';g.textContent='⠿';g.setAttribute('aria-hidden','true');
+  const n=document.createElement('span');n.className='rn';n.textContent=i+1;
+  const t=document.createElement('span');t.className='rt';t.textContent=f.t;
+  if(r.done){const y=document.createElement('small');y.textContent=f.y;t.append(y)}
+  const mv=document.createElement('span');mv.className='mv';
+  if(r.done){const k=document.createElement('span');k.className='mark';k.textContent=r.ok[i]?'✓':'✗';k.setAttribute('aria-label',r.ok[i]?'In the right place':'Out of place');mv.append(k)}
+  else[['up','↑','earlier',-1],['dn','↓','later',1]].forEach(([c,s,w,d])=>{const b=document.createElement('button');b.className=c;b.textContent=s;b.setAttribute('aria-label','Move '+f.t+' '+w);b.disabled=i+d<0||i+d>=r.items.length;b.onclick=()=>moveRank(i,d);mv.append(b)});
+  li.append(g,n,t,mv);ol.append(li);
+  if(!r.done)[g,t].forEach(el=>el.addEventListener('pointerdown',e=>dragRank(e,li)));
+ });
+ if(focus){const b=ol.children[focus.i]&&ol.children[focus.i].querySelector(focus.d<0?'.up':'.dn');const alt=ol.children[focus.i]&&ol.children[focus.i].querySelector(focus.d<0?'.dn':'.up');(b&&!b.disabled?b:alt)&&(b&&!b.disabled?b:alt).focus()}
+}
+function moveRank(i,d){const a=S.rank.items,j=i+d;if(S.rank.done||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];drawRank({i:j,d})}
+function dragRank(e,li){
+ if(S.rank.done||(e.button!=null&&e.button!==0))return;e.preventDefault();
+ const ol=$('#rank'),a=S.rank.items,el=e.currentTarget;let idx=[...ol.children].indexOf(li),y0=e.clientY;
+ try{el.setPointerCapture(e.pointerId)}catch{}
+ li.classList.add('drag');
+ const mv=ev=>{
+  const dy=ev.clientY-y0,nx=li.nextElementSibling,pv=li.previousElementSibling;
+  if(nx&&dy>nx.offsetHeight/2+4){ol.insertBefore(nx,li);y0+=nx.offsetHeight+8;[a[idx],a[idx+1]]=[a[idx+1],a[idx]];idx++}
+  else if(pv&&dy<-(pv.offsetHeight/2+4)){ol.insertBefore(pv,li.nextSibling);y0-=pv.offsetHeight+8;[a[idx],a[idx-1]]=[a[idx-1],a[idx]];idx--}
+  li.style.transform='translateY('+(ev.clientY-y0)+'px)';
+ };
+ const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);drawRank()};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+function lockRank(){
+ const r=S.rank;if(!r||r.done)return;r.done=true;
+ const right=[...r.items].sort((x,y)=>x.y-y.y);r.ok=r.items.map((f,i)=>f===right[i]);
+ const score=r.ok.filter(Boolean).length,perfect=score===r.items.length;
+ if(perfect){S.rstreak++;if(S.rstreak>S.rbest){S.rbest=S.rstreak;store.set('rank-best',S.rbest)}}else S.rstreak=0;
+ drawRank();strip();
+ const m=$('#msg');m.className='msg '+(perfect?'good':'bad');m.textContent=perfect?'All five in order.':score+' of 5 in the right place.';
+ const txt='Higher or Lower: Movies · Release order\n'+r.ok.map(x=>x?'🟩':'🟥').join('')+' '+score+'/5'+(perfect&&S.rstreak>1?' · '+S.rstreak+' perfect in a row':'');
+ $('#panel').innerHTML='<div class="panel"><h2>'+(perfect?'Perfect':score+' of 5')+'</h2>'+(perfect?'<div>'+(S.rstreak===1?'1 perfect round':S.rstreak+' perfect rounds in a row')+'.</div>':'<div>The right order:</div><ol class="recap">'+right.map(f=>'<li><span>'+f.y+'</span><span>'+esc(f.t)+'</span></li>').join('')+'</ol>')+copyBtn(txt)+'<div class="hl-row"><button class="btn" id="nr">Next five</button><button class="btn ghost" id="cp">Copy score</button></div></div>';
+ $('#nr').onclick=nextRank;bindCopy(txt);S.busy=true;S.go=nextRank;
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function setMode(m){
  clearTimeout(S.timer);S.mode=m;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
  $('#cats').hidden=m!=='streak';
+ SEC.querySelector('.keys').textContent=m==='rank'?'Drag a film by its title, or use the arrows. Enter locks in, then goes on.':'Left and right arrow keys pick a film. Enter goes on.';
  if(m==='streak')restart();
+ else if(m==='rank')nextRank();
  else{S.daily=buildDaily();if(S.daily.at>=5)dailyOver();else showDaily()}
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -377,6 +456,7 @@ addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
  if(e.key==='ArrowLeft'||e.key==='1'){choose(0);e.preventDefault()}
  else if(e.key==='ArrowRight'||e.key==='2'){choose(1);e.preventDefault()}
+ else if(e.key==='Enter'&&S.mode==='rank'&&S.rank&&!S.rank.done&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){lockRank();e.preventDefault()}
  else if(e.key==='Enter'&&S.busy&&S.go&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){clearTimeout(S.timer);S.go();e.preventDefault()}
 });
 let started=false;
