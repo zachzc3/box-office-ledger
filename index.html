@@ -120,10 +120,15 @@ footer p{margin:0 0 8px;max-width:80ch}
 .hl .recap li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
 .hl .recap .k{color:var(--mut)}
 .hl pre.share{white-space:pre-wrap;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px/1.5 Figtree,sans-serif;margin:12px 0 0;user-select:all}
+.hl .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hl .card.has-img .hl-big{display:none}
+.hl .card.has-img .light{background:linear-gradient(180deg,#000a 0,#0000 28%,#0000 58%,#000d 100%)}
+.hl .card.has-img .ttl{font-size:clamp(18px,2.6vw,26px);padding:12px 14px 14px}
+.hl .rank .th{width:36px;height:54px;border-radius:4px;background:var(--sw) center/cover no-repeat}
 .hl .rank-box{display:grid;gap:8px;max-width:640px;width:100%;margin:0 auto}
 .hl .rank-cap{text-align:center;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
 .hl .rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hl .rank li{display:grid;grid-template-columns:28px 1.6em minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-left:8px solid var(--sw,var(--line));border-radius:12px;background:var(--bg)}
+.hl .rank li{display:grid;grid-template-columns:28px 1.6em 36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-left:8px solid var(--sw,var(--line));border-radius:12px;background:var(--bg)}
 .hl .rank .grip{color:var(--mut);font-size:20px;text-align:center;cursor:grab;touch-action:none;user-select:none;min-height:44px;display:flex;align-items:center;justify-content:center}
 .hl .rank .rn{font:800 22px "Big Shoulders Display",Impact,sans-serif;color:var(--mut);text-align:right}
 .hl .rank .rt{font-weight:600;line-height:1.25;cursor:grab;touch-action:none;user-select:none}
@@ -243,7 +248,7 @@ footer p{margin:0 0 8px;max-width:80ch}
       <div class="strip" id="strip"></div>
       <div class="keys">Left and right arrow keys pick a film. Enter goes on.</div>
       <div id="panel"></div>
-      <p class="note">388 popular films. IMDb ratings and runtimes as listed on IMDb in December 2026; most were compiled rather than checked one by one, so a few can be off by a tenth or a minute. Box office here is worldwide gross in US dollars, not adjusted for inflation, and can differ slightly from the charts above.</p>
+      <p class="note">388 popular films. IMDb ratings and runtimes as listed on IMDb in December 2026; most were compiled rather than checked one by one, so a few can be off by a tenth or a minute. Box office here is worldwide gross in US dollars, not adjusted for inflation, and can differ slightly from the charts above. Posters load from each film's Wikipedia article; a film without one shows a title card.</p>
     </section>
   </div>
 </main>
@@ -286,12 +291,39 @@ function pickPair(k,R,keep,diff,recent){
  const i=Math.min(c.length-1,Math.floor(diff*c.length*.75+R()*c.length*.3));
  return[A,c[i]];
 }
+const PC=store.get('posters-v1',{}),pend={};
+function poster(f){
+ if(f.t in PC)return Promise.resolve(PC[f.t]);
+ if(pend[f.t])return pend[f.t];
+ if(!window.fetch)return Promise.resolve('');
+ const c=[f.t+' ('+f.y+' film)',f.t+' (film)',f.t];
+ const u='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages%7Cpageprops%7Cdescription&piprop=thumbnail&pithumbsize=500&pilicense=any&ppprop=disambiguation&titles='+encodeURIComponent(c.join('|'));
+ return pend[f.t]=fetch(u).then(r=>r.json()).then(j=>{
+  const q=j.query||{},map={},pages={};
+  (q.normalized||[]).concat(q.redirects||[]).forEach(n=>map[n.from]=n.to);
+  (q.pages||[]).forEach(pg=>pages[pg.title]=pg);
+  const res=t=>{for(let i=0;i<4&&map[t];i++)t=map[t];return pages[t]};
+  const yrs=[f.y-1,f.y,f.y+1].map(String);
+  let url='';
+  for(let i=0;i<c.length;i++){
+   const pg=res(c[i]);
+   if(!pg||pg.missing||pg.invalid||!pg.thumbnail||(pg.pageprops&&'disambiguation' in pg.pageprops))continue;
+   const d=pg.description||'';
+   if(i>0&&!(/film|movie/i.test(d)&&yrs.some(y=>d.includes(y))))continue;
+   url=pg.thumbnail.source;break;
+  }
+  if(!/^https:\/\/upload\.wikimedia\.org\//.test(url))url='';
+  PC[f.t]=url;store.set('posters-v1',PC);return url;
+ }).catch(()=>'').finally(()=>{delete pend[f.t]});
+}
 function paint(el,f){
  const h=hash(f.t),h1=h%360,h2=(h1+30+(h>>9)%80)%360;
  const ch=[...f.t.replace(/^The /,'')][0];
  el.innerHTML='<div class="poster" style="background:linear-gradient(160deg,hsl('+h1+' 58% 34%),hsl('+h2+' 62% 13%))"><div class="hl-big"></div><div class="light"></div></div><div class="tag"></div><div class="val"></div><div class="ttl"></div>';
  el.querySelector('.hl-big').textContent=ch;el.querySelector('.ttl').textContent=f.t;
- el.className='card';el.disabled=false;el.setAttribute('aria-label',f.t);
+ el.className='card';el.disabled=false;el.setAttribute('aria-label',f.t);el.dataset.t=f.t;
+ poster(f).then(url=>{if(!url||el.dataset.t!==f.t)return;const im=new Image();im.className='pimg';im.alt='';im.decoding='async';
+  im.onload=()=>{if(el.dataset.t!==f.t)return;const p=el.querySelector('.poster');if(p&&!p.querySelector('.pimg')){p.prepend(im);el.classList.add('has-img')}};im.src=url});
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function reveal(el,f,k){
@@ -402,12 +434,15 @@ function drawRank(focus){
   if(r.done)li.className=r.ok[i]?'ok':'no';
   const g=document.createElement('span');g.className='grip';g.textContent='⠿';g.setAttribute('aria-hidden','true');
   const n=document.createElement('span');n.className='rn';n.textContent=i+1;
+  const th=document.createElement('span');th.className='th';th.setAttribute('aria-hidden','true');
+  const sb=u=>{if(u)th.style.backgroundImage='url("'+u.replace(/["\\()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())+'")'};
+  if(f.t in PC)sb(PC[f.t]);else poster(f).then(sb);
   const t=document.createElement('span');t.className='rt';t.textContent=f.t;
   if(r.done){const y=document.createElement('small');y.textContent=f.y;t.append(y)}
   const mv=document.createElement('span');mv.className='mv';
   if(r.done){const k=document.createElement('span');k.className='mark';k.textContent=r.ok[i]?'✓':'✗';k.setAttribute('aria-label',r.ok[i]?'In the right place':'Out of place');mv.append(k)}
   else[['up','↑','earlier',-1],['dn','↓','later',1]].forEach(([c,s,w,d])=>{const b=document.createElement('button');b.className=c;b.textContent=s;b.setAttribute('aria-label','Move '+f.t+' '+w);b.disabled=i+d<0||i+d>=r.items.length;b.onclick=()=>moveRank(i,d);mv.append(b)});
-  li.append(g,n,t,mv);ol.append(li);
+  li.append(g,n,th,t,mv);ol.append(li);
   if(!r.done)[g,t].forEach(el=>el.addEventListener('pointerdown',e=>dragRank(e,li)));
  });
  if(focus){const b=ol.children[focus.i]&&ol.children[focus.i].querySelector(focus.d<0?'.up':'.dn');const alt=ol.children[focus.i]&&ol.children[focus.i].querySelector(focus.d<0?'.dn':'.up');(b&&!b.disabled?b:alt)&&(b&&!b.disabled?b:alt).focus()}
