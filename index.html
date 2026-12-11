@@ -364,7 +364,7 @@ function reveal(el,f,k){
  el.classList.add('show');
  if(reduce||k==='y'){set(end);return}
  const t0=performance.now(),from=k==='i'?0:0;
- const step=t=>{const p=Math.min(1,(t-t0)/650),e=1-(1-p)**3;set(k==='i'?Math.round((from+(end-from)*e)*10)/10:from+(end-from)*e);if(p<1)requestAnimationFrame(step)};
+ const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/650)),e=1-(1-p)**3;set(k==='i'?Math.round((from+(end-from)*e)*10)/10:from+(end-from)*e);if(p<1)requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
 const S={th:['all','kids','horror','action','super','xmas'].includes(store.get('theme','all'))?store.get('theme','all'):'all',line:null,pk:['n','b','o','d'].includes(store.get('people-k','b'))?store.get('people-k','b'):'b',lk:store.get('line-k','y')==='i'?'i':'y',lbest:0,rstreak:0,rbest:store.get('rank-best',0),rank:null,mode:'streak',cat:'mix',pair:null,k:null,busy:false,streak:0,stay:store.get('stay',1)!==0,best:0,recent:[],daily:null,timer:0};
