@@ -291,7 +291,7 @@ function pickPair(k,R,keep,diff,recent){
  const i=Math.min(c.length-1,Math.floor(diff*c.length*.75+R()*c.length*.3));
  return[A,c[i]];
 }
-const PC=store.get('posters-v1',{}),pend={};
+const PC=store.get('posters-v2',{}),pend={};
 function poster(f){
  if(f.t in PC)return Promise.resolve(PC[f.t]);
  if(pend[f.t])return pend[f.t];
@@ -312,8 +312,8 @@ function poster(f){
    if(i>0&&!(/film|movie/i.test(d)&&yrs.some(y=>d.includes(y))))continue;
    url=pg.thumbnail.source;break;
   }
-  if(!/^https:\/\/upload\.wikimedia\.org\//.test(url))url='';
-  PC[f.t]=url;store.set('posters-v1',PC);return url;
+  if(!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(url))url='';
+  PC[f.t]=url;store.set('posters-v2',PC);return url;
  }).catch(()=>'').finally(()=>{delete pend[f.t]});
 }
 function paint(el,f){
