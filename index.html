@@ -146,7 +146,7 @@ footer p{margin:0 0 8px;max-width:80ch}
 .hl .deal .dk{font:700 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#ffffffaa}
 .hl .deal .dt{font:800 clamp(22px,3.6vw,32px)/1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;text-wrap:balance;margin-top:4px}
 .hl .tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.hl .tl .it{display:grid;grid-template-columns:4em 30px minmax(0,1fr);align-items:center;gap:10px;padding:6px 10px;border:1.5px solid var(--line);border-left:8px solid var(--sw,var(--line));border-radius:12px;background:var(--bg)}
+.hl .tl .it{display:grid;grid-template-columns:4.8em 30px minmax(0,1fr);align-items:center;gap:10px;padding:6px 10px;border:1.5px solid var(--line);border-left:8px solid var(--sw,var(--line));border-radius:12px;background:var(--bg)}
 .hl .tl .yr{font:800 24px "Big Shoulders Display",Impact,sans-serif;color:var(--red)}
 .hl .tl .th{width:30px;height:45px;border-radius:4px;background:var(--sw) center/cover no-repeat}
 .hl .tl .rt{font-weight:600;line-height:1.25}
@@ -240,13 +240,14 @@ footer p{margin:0 0 8px;max-width:80ch}
 
     <section id="v-higher-or-lower" class="view hl" hidden>
       <div class="head">
-        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts, either keeping the winner for the next round or getting two new films each time. Or try Release order: put five films in order by the year they came out. Or play Timeline: you get one film at a time, place it on your timeline by release year or by IMDb rating, and see how many you can place before a miss.</p></div>
+        <div><h2>Higher or Lower</h2><p class="note">Two movies, one question. Pick the higher IMDb rating, the older film, the bigger worldwide gross or the longer runtime, and see how long your streak lasts, either keeping the winner for the next round or getting two new films each time. Or try Release order: put five films in order by the year they came out. Or play Timeline: you get one film at a time, place it on your timeline by release year or by IMDb rating, and see how many you can place before a miss. Show Me the Money! is the same game ordered by worldwide box office.</p></div>
       </div>
 <div class="hl-modes" role="group" aria-label="Mode">
        <button class="chip" data-mode="streak" aria-pressed="true">Streak</button>
        <button class="chip" data-mode="daily" aria-pressed="false">Daily five</button>
        <button class="chip" data-mode="rank" aria-pressed="false">Release order</button>
        <button class="chip" data-mode="line" aria-pressed="false">Timeline</button>
+       <button class="chip" data-mode="money" aria-pressed="false">Show Me the Money!</button>
       </div>
       <div class="cats" id="pairs" role="group" aria-label="Each round">
        <button class="chip" data-stay="1" aria-pressed="true">Winner stays</button>
@@ -363,7 +364,7 @@ const C=[$('#c0'),$('#c1')];
 function setQ(t){$('#q').textContent=t}
 function strip(){
  const el=$('#strip');
- if(S.mode==='line'){el.innerHTML='<div class="stat"><b>'+(S.line?S.line.score:0)+'</b><span>Placed</span></div><div class="stat"><b>'+S.lbest+'</b><span>Best</span></div>';return}
+ if(S.mode==='line'||S.mode==='money'){el.innerHTML='<div class="stat"><b>'+(S.line?S.line.score:0)+'</b><span>Placed</span></div><div class="stat"><b>'+S.lbest+'</b><span>Best</span></div>';return}
  if(S.mode==='rank'){el.innerHTML='<div class="stat"><b>'+S.rstreak+'</b><span>Perfect in a row</span></div><div class="stat"><b>'+S.rbest+'</b><span>Best</span></div>';return}
  if(S.mode==='streak')el.innerHTML='<div class="stat"><b>'+S.streak+'</b><span>Streak</span></div><div class="stat"><b>'+S.best+'</b><span>Best</span></div>';
  else{const d=S.daily;el.innerHTML='<div class="dots" aria-label="Daily progress">'+d.pairs.map((_,i)=>'<i class="'+(d.res[i]==null?(i===d.at?'c':''):(d.res[i]?'y':'n'))+'"></i>').join('')+'</div>'}
@@ -504,13 +505,14 @@ function setTh(th,f){
  const sb=u=>{if(u)th.style.backgroundImage='url("'+u.replace(/["\\()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())+'")'};
  if(f.t in PC)sb(PC[f.t]);else poster(f).then(sb);
 }
-const LK={y:{fmt:f=>String(f.y),say:f=>f.t+' came out in '+f.y+'.',a:'Earliest',b:'Latest',key:'line-best',share:''},
- i:{fmt:f=>f.i.toFixed(1)+' ★',say:f=>f.t+' is rated '+f.i.toFixed(1)+' on IMDb.',a:'Lowest rated',b:'Highest rated',key:'line-best-i',share:' · IMDb rating'}};
+const LK={y:{fmt:f=>String(f.y),say:f=>f.t+' came out in '+f.y+'.',a:'Earliest',b:'Latest',key:'line-best',name:'Timeline'},
+ i:{fmt:f=>f.i.toFixed(1)+' ★',say:f=>f.t+' is rated '+f.i.toFixed(1)+' on IMDb.',a:'Lowest rated',b:'Highest rated',key:'line-best-i',name:'Timeline · IMDb rating'},
+ b:{fmt:f=>money(f.b),say:f=>f.t+' made '+money(f.b)+' worldwide.',a:'Smallest gross',b:'Biggest gross',key:'line-best-b',name:'Show Me the Money!',tol:1.05}};
 function startLine(){
  clearTimeout(S.timer);S.pair=null;S.busy=false;S.go=null;
  $('#stage').hidden=true;$('#rankBox').hidden=true;$('#lineBox').hidden=false;$('#panel').innerHTML='';
  const m=$('#msg');m.textContent='';m.className='msg';
- const k=S.lk,X=LK[k],pool=F.filter(f=>has(f,k)),first=pool[Math.floor(Math.random()*pool.length)];
+ const k=S.mode==='money'?'b':S.lk,X=LK[k],pool=F.filter(f=>has(f,k)),first=pool[Math.floor(Math.random()*pool.length)];
  S.lbest=store.get(X.key,0);$('#lcapA').textContent=X.a;$('#lcapB').textContent=X.b;
  document.querySelectorAll('[data-lk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lk===k));
  S.line={k,tl:[first],used:new Set([first.t]),cur:null,sel:-1,score:0,done:false,miss:-1,put:-1,fresh:0};
@@ -559,7 +561,7 @@ function selLine(i){const L=S.line;if(!L||L.done)return;L.sel=Math.max(0,Math.mi
 function moveSel(d){const L=S.line;if(L.sel<0)selLine(d>0?0:L.tl.length);else selLine(L.sel+d)}
 function placeLine(i){
  const L=S.line;if(!L||L.done||!L.cur)return;if(i==null)i=L.sel;if(i<0)return;
- const f=L.cur,t=L.tl,k=L.k,fits=j=>(j===0||t[j-1][k]<=f[k])&&(j===t.length||f[k]<=t[j][k]),m=$('#msg');
+ const f=L.cur,t=L.tl,k=L.k,tol=LK[k].tol||1,le=(a,b)=>a<=b*tol+1e-9,fits=j=>(j===0||le(t[j-1][k],f[k]))&&(j===t.length||le(f[k],t[j][k])),m=$('#msg');
  if(fits(i)){
   t.splice(i,0,f);L.score++;L.fresh=i;if(L.score>S.lbest){S.lbest=L.score;store.set(LK[k].key,S.lbest)}
   m.className='msg good';m.textContent='Right. '+LK[k].say(f);dealLine();
@@ -571,7 +573,7 @@ function placeLine(i){
 }
 function lineOver(all){
  const n=S.line.score;
- const txt='Higher or Lower: Movies · Timeline'+LK[S.line.k].share+'\n'+(all?'Placed every film, ':'')+(n===1?'1 film':n+' films')+' placed in a row'+(n===S.lbest&&n>0?' (my best)':'');
+ const txt='Higher or Lower: Movies · '+LK[S.line.k].name+'\n'+(all?'Placed every film, ':'')+(n===1?'1 film':n+' films')+' placed in a row'+(n===S.lbest&&n>0?' (my best)':'');
  $('#panel').innerHTML='<div class="panel"><h2>'+(n===1?'1 placed':n+' placed')+'</h2><div>Best: '+S.lbest+'</div>'+copyBtn(txt)+'<div class="hl-row"><button class="btn" id="again">Play again</button><button class="btn ghost" id="cp">Copy score</button></div></div>';
  $('#again').onclick=startLine;bindCopy(txt);S.busy=true;S.go=startLine;
 }
@@ -579,11 +581,11 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 function setMode(m){
  clearTimeout(S.timer);S.mode=m;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
- $('#cats').hidden=m!=='streak';$('#pairs').hidden=m!=='streak';$('#lineBox').hidden=m!=='line';
- SEC.querySelector('.keys').textContent=m==='line'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Films with the same year or rating can go either side of each other.':m==='rank'?'Drag a film by its title, or use the arrows. Enter locks in, then goes on.':'Left and right arrow keys pick a film. Enter goes on.';
+ $('#cats').hidden=m!=='streak';$('#pairs').hidden=m!=='streak';$('#lineBox').hidden=m!=='line'&&m!=='money';$('#lineBy').hidden=m!=='line';
+ SEC.querySelector('.keys').textContent=m==='money'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Grosses within 5% of each other count as a tie, so either side is right.':m==='line'?'Tap a gap to choose where the film goes, then tap it again to place it. Up and down arrows move between gaps, Enter places. Films with the same year or rating can go either side of each other.':m==='rank'?'Drag a film by its title, or use the arrows. Enter locks in, then goes on.':'Left and right arrow keys pick a film. Enter goes on.';
  if(m==='streak')restart();
  else if(m==='rank')nextRank();
- else if(m==='line')startLine();
+ else if(m==='line'||m==='money')startLine();
  else{S.daily=buildDaily();if(S.daily.at>=5)dailyOver();else showDaily()}
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -594,7 +596,7 @@ C.forEach((c,i)=>c.onclick=()=>choose(i));
 addEventListener('keydown',e=>{
  if(SEC.hidden)return;
  if(e.target.closest&&e.target.closest('input,textarea'))return;
- if(S.mode==='line'){const L=S.line;if(!L)return;
+ if(S.mode==='line'||S.mode==='money'){const L=S.line;if(!L)return;
   if(!L.done&&(e.key==='ArrowUp'||e.key==='ArrowDown')){moveSel(e.key==='ArrowUp'?-1:1);e.preventDefault()}
   else if(e.key==='Enter'&&!L.done&&L.sel>=0&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){placeLine();e.preventDefault()}
   else if(e.key==='Enter'&&L.done&&S.go&&!(e.target.closest&&e.target.closest('button:not([disabled])'))){S.go();e.preventDefault()}
