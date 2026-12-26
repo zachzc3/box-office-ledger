@@ -68,7 +68,7 @@ h2{font-size:clamp(32px,4.2vw,46px);margin:0;font-weight:800;text-wrap:balance;m
 .cols button[aria-pressed=true] b{background:var(--red);box-shadow:0 -4px 0 var(--gold)}
 .cols button:focus-visible{outline:3px solid var(--gold)}
 .ticks{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px;font-size:13px;color:var(--mut);text-align:center}
-.ticks span:not(:nth-child(5n+1)){visibility:hidden}
+.ticks span:not(:nth-child(5n+1)){visibility:hidden;font-size:0}
 .stepper{display:flex;gap:8px;align-items:center}
 .stepper button{font:700 18px Figtree,sans-serif;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -177,6 +177,7 @@ footer p{margin:0 0 8px;max-width:80ch}
 .hl .gbar b{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--gold);transform:translateX(-2px)}
 [hidden]{display:none!important}
 @media(max-width:720px){.row{grid-template-columns:2.2em minmax(0,1fr) max-content}.row .bar{grid-column:2/4;grid-row:2;margin-top:6px;height:14px}.rk{font-size:20px}.cols{height:150px;gap:2px}.ticks{gap:2px}}
+@media(max-width:359px){.ticks span:not(:nth-child(10n+1)){visibility:hidden;font-size:0}}
 @media(prefers-reduced-motion:no-preference){.bar{animation:grow .6s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
 </style>
 <meta name="description" content="The highest-grossing films of all time, the top 10 of every year, country charts and inflation-adjusted totals, plus a Higher or Lower game with Timeline and Show Me the Money! modes across 1,425 films.">
