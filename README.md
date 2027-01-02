@@ -1,9 +1,13 @@
 # Box Office Ledger
 
-A single-page movie box office tracker. No build step, no dependencies: open `index.html` in a browser.
+Movies first, box office second: a wall of film posters with the money behind them. No build step, no dependencies: open `index.html` in a browser.
 
 ## Views
 
+- **Movies** – the front page: a featured film that changes daily, then poster shelves (top rated, new, Oscar winners, genres, decades, hits from South Korea, India and Japan).
+- **All movies** – every film on the site on one wall, filtered by genre and decade and sorted by IMDb rating, year, box office or title. The search box in the header covers titles, directors and leading actors.
+- **Film sheet** – pick any film anywhere for its poster, story, director, cast, genres, box office and similar films. Each has its own link (`#movie/inception-2010`).
+- The box office views below show posters by default; **Chart** switches back to the long bars.
 - **All-time** – top 25/50/100 films by worldwide, domestic (US & Canada) or international gross, with title search and an inflation toggle (2025 dollars, by US CPI).
 - **By year** – top 10 for every year: worldwide 1980–2026, plus South Korea, India, China and Japan 2010–2026.
 - **By country** – all-time top 10 for 14 markets, each in its own currency or in tickets sold, as that market reports it.
@@ -12,4 +16,6 @@ A single-page movie box office tracker. No build step, no dependencies: open `in
 
 ## Data
 
-All figures are embedded in `index.html` (the `RAW`, `MKRAW`, `C` and `ADJ` constants). They were compiled from public trackers (Box Office Mojo, The Numbers, Maoyan, Eiren, KOBIS, CNC and others) and are approximate. The 2025 and 2026 films and the country charts were last updated on December 24, 2026, from Box Office Mojo, The Numbers, Maoyan, KOBIS, Kogyo Tsushin, Bollywood Hungama and the box office lists on Wikipedia; Mexico and Brazil use ticket counts reported from Canacine and Filme B. Values marked `~` are estimates. Corrections welcome.
+Posters, people and genres are in `films.js`, one line per film, keyed `"Title|year"` to match the titles in `index.html`. Posters are the lead images of each film's Wikipedia article, loaded from Wikimedia; cast, directors and genres come from the Movie Map project's data, or Wikidata for films it lacks, except that the game's hand-made sets decide what counts as horror, superhero or Christmas. A film with no line there still works and gets a coloured title card in place of a poster. Film summaries are fetched from Wikipedia when a film is opened.
+
+All box office figures are embedded in `index.html` (the `RAW`, `MKRAW`, `C` and `ADJ` constants). They were compiled from public trackers (Box Office Mojo, The Numbers, Maoyan, Eiren, KOBIS, CNC and others) and are approximate. The 2025 and 2026 films and the country charts were last updated on December 24, 2026, from Box Office Mojo, The Numbers, Maoyan, KOBIS, Kogyo Tsushin, Bollywood Hungama and the box office lists on Wikipedia; Mexico and Brazil use ticket counts reported from Canacine and Filme B. Values marked `~` are estimates. Corrections welcome.

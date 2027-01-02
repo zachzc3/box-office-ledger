@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Box Office Ledger</title>
-<meta name="claude:search" content="A movie box office tracker that ranks the highest-grossing films of all time, the top 10 films of every year from 1980 to 2026 worldwide and from 2010 in South Korea, India, China and Japan, the all-time charts of major countries, and inflation-adjusted totals. Viewers switch tabs, search titles, and toggle between nominal and inflation-adjusted dollars. It looks like a cinema marquee: a red curtain band over ranked horizontal bars.">
+<meta name="claude:search" content="A movie site with posters for about 2,000 films. Browse shelves of top-rated, new and genre films, filter every film by genre and decade, and open any film for its story, director, rating and box office. Box office charts cover all time, every year from 1980 to 2026, major countries, inflation-adjusted totals and budgets. Also has a Higher or Lower game. It looks like a cinema: a red curtain band over walls of movie posters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday reference, a fan's almanac with a newspaper's precision
    IDEA a cinema marquee and the ledger behind the ticket window
-   PICTURE the ranked list itself, drawn as long marquee bars split domestic / international; a 26-year column chart on the year view
+   PICTURE the film posters first; the money sits under them as thin marquee bars split domestic / international
    COLOUR white ground, velvet red curtain band, popcorn gold accent, warm ink; night is the same theatre with the lights down
    TYPE Big Shoulders Display (marquee lettering) + Figtree
-   LAYOUT red band: title, tabs, controls; below: one full-width ranked board; phone stacks title, tabs, controls, board */
+   LAYOUT red band: title, tabs, controls; below: a featured film and poster shelves, or a wall of ranked posters (Chart view keeps the long bars) */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b0c);--ink:light-dark(#1d1415,#f6ecea);--mut:light-dark(#6e5f60,#b9a6a5);--red:#a3111f;--curtain:light-dark(#a3111f,#5e0a13);--deep:light-dark(#6d0a14,#e2394a);--intl:light-dark(#e98a93,#8c2b35);--gold:#f5b400;--line:light-dark(#eadfdd,#33222390);--panel:light-dark(#fbf5f4,#1d1213)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -54,20 +54,10 @@ h2{font-size:clamp(32px,4.2vw,46px);margin:0;font-weight:800;text-wrap:balance;m
 .legend{display:flex;gap:16px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .board{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:3.2em minmax(0,15em) minmax(0,1fr) max-content;gap:0 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:2.6em 48px minmax(0,15em) minmax(0,1fr) max-content;gap:0 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .row.can-expand{cursor:pointer;transition:background-color .12s ease}
 .row.can-expand:hover{background:var(--panel)}
 .row.can-expand:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
-.row.is-open{background:var(--panel);border-bottom-color:transparent}
-.row .t-chv{display:inline-block;margin-left:5px;font-size:11px;color:var(--mut);transition:transform .15s ease;vertical-align:1px}
-.row.is-open .t-chv{transform:rotate(90deg);color:var(--red)}
-.detail-row{padding:0 0 14px 3.2em;border-bottom:1px solid var(--line);background:var(--panel)}
-.detail-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;padding:12px 16px;margin-right:8px;border-left:3px solid var(--red);background:var(--bg);border-radius:0 10px 10px 0;box-shadow:0 2px 10px #0001}
-.detail-stat{font-size:12px;color:var(--mut);line-height:1.3}
-.detail-stat b{display:block;font-size:16px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
-.detail-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
-.detail-foot a{color:var(--red);font-weight:600;text-decoration:none}
-.detail-foot a:hover{text-decoration:underline}
 .rk{font:800 24px "Big Shoulders Display",Impact,sans-serif;color:var(--mut);text-align:right}
 .row:nth-child(-n+3) .rk{color:var(--red)}
 .t{font-weight:600;line-height:1.25}
@@ -100,6 +90,89 @@ h2{font-size:clamp(32px,4.2vw,46px);margin:0;font-weight:800;text-wrap:balance;m
 .facts div{font-size:14px;color:var(--mut)}
 .facts b{display:block;font:800 30px "Big Shoulders Display",Impact,sans-serif;color:var(--ink)}
 .empty{padding:30px 0;color:var(--mut)}
+/* Posters: one component for shelves, boards, the wall and the film sheet */
+.pst{position:relative;display:block;aspect-ratio:2/3;border-radius:8px;overflow:hidden;container-type:inline-size;color:#fff;background:linear-gradient(165deg,var(--c1),var(--c2));box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pst.wide img{object-fit:contain}.pst .pbg{position:absolute;inset:-14%;background-size:cover;background-position:center;filter:blur(14px) brightness(.45)}
+.pst.wide .pt{display:none}
+.pst .pt{position:absolute;left:8%;right:8%;bottom:8%;font:900 clamp(6px,15cqw,34px)/.98 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;overflow-wrap:break-word;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.row .pst{width:100%;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.row .pst .pt{display:none}
+.row.can-expand:hover .tt{text-decoration:underline}
+.board.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:26px 16px;border-top:0;padding-top:4px}
+.posters .row{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;position:relative;border-radius:10px}
+.posters .row.can-expand:hover{background:none}
+.posters .row .pst{border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.24);transition:transform .15s}
+.posters .row.can-expand:hover .pst{transform:translateY(-4px)}
+.posters .row .pst .pt{display:block}
+.posters .rk{position:absolute;left:8px;top:8px;z-index:2;background:rgba(20,6,8,.88);color:var(--gold)!important;font-size:19px;line-height:1;padding:5px 8px;border-radius:6px;transition:transform .15s;pointer-events:none}
+.posters .row.can-expand:hover .rk{transform:translateY(-4px)}
+.posters .t{margin-top:9px;font-size:15px}
+.posters .t small{margin-top:1px}
+.posters .map-lk{display:none}
+.posters .v{order:3;text-align:left;font-size:14px;margin-top:3px;white-space:normal}
+.posters .v small{display:inline;margin-left:6px}
+.posters .bar{order:4;grid-column:auto;height:5px;margin-top:7px;flex:none}
+.posters .row.sum{grid-column:1/-1;flex-direction:row;justify-content:space-between;border-top:2px solid var(--ink);padding-top:10px}
+.posters .row.sum .v{font-size:16px}
+.posters .empty{grid-column:1/-1}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:28px;align-items:end;padding:26px;border-radius:16px;color:#fff;background:#1b0409}
+.hero-bg{position:absolute;inset:-30px;background-size:cover;background-position:center 25%;filter:blur(28px) saturate(1.2) brightness(.42)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(27,4,9,.84) 22%,rgba(27,4,9,.42))}
+.hero>.pst,.hero-body{z-index:1}
+.hero h2{font-size:clamp(34px,5.4vw,62px);max-width:none}
+.hero .meta{margin:0 0 4px;color:#ffe3e1;font-size:15px}
+.hero .sum{margin:10px 0 16px;max-width:64ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{font:700 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.pbtn:hover{border-color:var(--red)}
+.hero .pbtn{border-color:rgba(255,255,255,.55);background:rgba(0,0,0,.2);color:#fff}
+.hero .pbtn:hover{background:rgba(255,255,255,.16)}
+.hero .pbtn.pri{background:var(--gold);border-color:var(--gold);color:#1d1415}
+.shelf{margin-top:30px}
+.shelf-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shelf h3{font:800 27px/1.1 "Big Shoulders Display",Impact,sans-serif;margin:0}
+.shelf h3+a{font-size:14px;font-weight:600;color:light-dark(var(--red),#ff8b95);text-decoration:none;white-space:nowrap}.shelf h3+a:hover{text-decoration:underline}
+.shelf-hd>div{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.shelf-hd .nav{flex:none;flex-wrap:nowrap;gap:6px}
+.shelf-hd .nav button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px Figtree,sans-serif;cursor:pointer}
+.rowx{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 2px 8px;scrollbar-width:none}
+.rowx::-webkit-scrollbar{display:none}
+.mv-card{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;transition:transform .15s}
+.mv-card:hover{transform:translateY(-4px)}
+.mv-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:600;line-height:1.25;margin-top:8px}
+.mv-card small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.rowx .mv-card{flex:0 0 clamp(122px,14.5vw,168px);scroll-snap-align:start}
+.rowx.top10 .mv-card{flex-basis:clamp(176px,20vw,236px);display:grid;grid-template-columns:38% 62%;align-items:end;align-content:start}
+.rowx.top10 .n{font:900 clamp(88px,10.5vw,134px)/.82 "Big Shoulders Display",Impact,sans-serif;color:var(--bg);-webkit-text-stroke:3px var(--red);text-align:right;margin-right:-6px;user-select:none}
+.rowx.top10 .pst{box-shadow:-6px 6px 18px rgba(0,0,0,.32)}
+.rowx.top10 b,.rowx.top10 small{grid-column:2}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
+.wall .empty{grid-column:1/-1}
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#v-movies{display:block}
+.gs+.theme-btn{margin-left:0}
+@media(min-width:900px){#yrBoard.posters,#ctBoard.posters{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.gs{flex:0 1 300px;min-width:180px;margin-left:auto;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.24);color:#fff;padding:0 16px;height:40px;min-height:40px}
+.gs::placeholder{color:#ffd9d6}
+dialog.sheet{width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog.sheet::backdrop{background:rgba(15,4,6,.72)}
+.sheet-x{position:sticky;top:10px;display:block;margin:10px 10px -54px auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px Figtree,sans-serif;cursor:pointer;z-index:3}
+.sheet-in{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:26px;padding:26px;align-items:start}
+.sheet h2{max-width:none;padding-right:44px;font-size:clamp(30px,4.6vw,46px)}
+.sheet .meta{margin:6px 0 0;color:var(--mut)}
+.sheet h3{font:800 23px/1.1 "Big Shoulders Display",Impact,sans-serif;margin:22px 0 8px}
+.sheet .sum{margin:12px 0 0}
+.gtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.gtags a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px}.gtags a:hover{border-color:var(--red)}
+.bo{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px 18px;margin:0}
+.bo dt{font-size:13px;color:var(--mut)}.bo dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.sheet .acts{margin-top:18px}
+.sheet .more{grid-column:1/-1}.sheet .more h3{margin-top:0}
+.sheet .rowx .mv-card{flex-basis:112px}
+button:focus-visible .pst,.posters .row:focus-visible .pst{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:640px){#amGen{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(max(5vw,16px) * -1);padding-inline:max(5vw,16px)}#amGen button{flex:none}.facts{grid-template-columns:1fr 1fr}.facts b{font-size:25px}.hero{grid-template-columns:112px minmax(0,1fr);gap:14px;padding:16px;align-items:start}.hero-body{display:contents}.hero-hd{z-index:1}.hero h2{font-size:clamp(27px,7.6vw,38px)}.hero-ft{grid-column:1/-1;z-index:1}.hero .sum{margin-top:0}.board.posters{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.wall .mv-card b{font-size:13px}.sheet-in{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.sheet-in>.pst{width:170px}.sheet h2{padding:0}.shelf-hd .nav{display:none}.gs{flex:1 1 0}}
+@media(prefers-reduced-motion:reduce){.mv-card,.posters .row .pst,.posters .rk{transition:none}}
 footer{background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 footer p{margin:0 0 8px;max-width:80ch}
 /* Higher or Lower: two one-sheet posters under the Ledger's red band */
@@ -212,15 +285,15 @@ footer p{margin:0 0 8px;max-width:80ch}
 .hl .gbar i{position:absolute;top:0;bottom:0;left:0;background:var(--red);border-radius:999px}
 .hl .gbar b{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--gold);transform:translateX(-2px)}
 [hidden]{display:none!important}
-@media(max-width:720px){header.band{padding-block:14px 16px}header .wrap{gap:10px}h1{font-size:clamp(34px,9vw,44px)}.lede{font-size:14px;line-height:1.4;margin-top:2px}.bulbs{height:8px}nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}nav::-webkit-scrollbar{display:none}nav a{flex-shrink:0;min-height:38px;padding:6px 14px;font-size:14px}.row{grid-template-columns:2.2em minmax(0,1fr) max-content}.row .bar{grid-column:2/4;grid-row:2;margin-top:6px;height:14px}.detail-row{padding:0 0 12px 12px}.rk{font-size:20px}.cols{height:150px;gap:2px}.ticks{gap:2px}}
+@media(max-width:720px){header.band{padding-block:14px 16px}header .wrap{gap:10px}h1{font-size:clamp(34px,9vw,44px)}.lede{font-size:14px;line-height:1.4;margin-top:2px}.bulbs{height:8px}nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}nav::-webkit-scrollbar{display:none}nav a{flex-shrink:0;min-height:38px;padding:6px 14px;font-size:14px}.row{grid-template-columns:1.8em 44px minmax(0,1fr) max-content;gap:0 10px}.row .pst{grid-row:1/3}.row .bar{grid-column:3/5;grid-row:2;margin-top:6px;height:12px}.rk{font-size:20px}.cols{height:150px;gap:2px}.ticks{gap:2px}}
 @media(max-width:359px){.ticks span:not(:nth-child(10n+1)){visibility:hidden;font-size:0}}
 @media(prefers-reduced-motion:no-preference){.bar{animation:grow .6s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
 </style>
-<meta name="description" content="The highest-grossing films of all time, the top 10 of every year, country charts and inflation-adjusted totals, plus a Higher or Lower game with Timeline and Show Me the Money! modes across 1,425 films.">
+<meta name="description" content="A movie browser and box office tracker: posters for about 2,000 films, top rated, by genre and by decade, plus all-time charts, the top 10 of every year, country charts and a Higher or Lower game.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232340c4'/><text x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='800' text-anchor='middle' fill='%23fff'>Bo</text></svg>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Box Office Ledger">
-<meta property="og:description" content="The highest-grossing films of all time, the top 10 of every year, country charts and inflation-adjusted totals, plus a Higher or Lower game with Timeline and Show Me the Money! modes across 1,425 films.">
+<meta property="og:description" content="A movie browser and box office tracker: posters for about 2,000 films, top rated, by genre and by decade, plus all-time charts, the top 10 of every year, country charts and a Higher or Lower game.">
 <meta property="og:url" content="https://zachzc3.github.io/box-office-ledger/">
 <meta property="og:image" content="https://zachzc3.github.io/box-office-ledger/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -233,14 +306,16 @@ footer p{margin:0 0 8px;max-width:80ch}
   <div class="wrap">
     <div class="top">
       <div>
-        <div class="top-links"><a href="https://zachzc3.github.io/">← All projects</a><a href="https://zachzc3.github.io/movie-map/" target="_blank" rel="noopener">Movie Map &amp; Degrees ↗</a><button type="button" class="theme-btn" id="themeToggle" aria-pressed="false">☾ Lights down</button></div>
+        <div class="top-links"><a href="https://zachzc3.github.io/">← All projects</a><a href="https://zachzc3.github.io/movie-map/" target="_blank" rel="noopener">Movie Map &amp; Degrees ↗</a><input class="gs" id="gq" type="search" placeholder="Film, director or actor" aria-label="Search films, directors or actors" autocomplete="off"><button type="button" class="theme-btn" id="themeToggle" aria-pressed="false">☾ Lights down</button></div>
         <h1>Box Office <span>Ledger</span></h1>
-        <p class="lede">The biggest films by worldwide gross, every year’s top 10 since 1980 (South Korea, India, China and Japan since 2010), budgets, bombs &amp; box-office legs, each major market’s all-time chart, and Higher or Lower games.</p>
+        <p class="lede">About 2,000 films, from the best rated to the newest, by genre and by decade. Then the money: all-time and yearly box office, every major market, budgets, bombs and a few games.</p>
       </div>
     </div>
     <div class="bulbs" aria-hidden="true"></div>
     <nav aria-label="Views">
-      <a href="#all-time" data-v="all-time">All-time</a>
+      <a href="#movies" data-v="movies">Movies</a>
+      <a href="#all-movies" data-v="all-movies">All movies</a>
+      <a href="#all-time" data-v="all-time">All-time box office</a>
       <a href="#by-year" data-v="by-year">By year</a>
       <a href="#by-country" data-v="by-country">By country</a>
       <a href="#adjusted" data-v="adjusted">Inflation-adjusted</a>
@@ -252,10 +327,26 @@ footer p{margin:0 0 8px;max-width:80ch}
 
 <main class="band">
   <div class="wrap">
-    <section id="v-all-time" class="view">
+    <div id="v-movies" class="view"><section class="hero" id="hero" aria-label="Featured film"></section><div id="shelves"></div></div>
+
+    <section id="v-all-movies" class="view" hidden>
+      <div class="head">
+        <div><h2 id="amTitle"></h2><p class="note" id="amNote"></p></div>
+        <div class="ctrls">
+          <label class="l">Decade <select id="amDec"></select></label>
+          <label class="l">Sort by <select id="amSort"><option value="i">IMDb rating</option><option value="new">Newest</option><option value="old">Oldest</option><option value="ww">Box office</option><option value="az">Title</option></select></label>
+        </div>
+      </div>
+      <div class="chips" id="amGen" role="group" aria-label="Genre"></div>
+      <div class="wall" id="amWall"></div>
+      <div><button type="button" class="pbtn" id="amMore">Show more</button></div>
+    </section>
+
+    <section id="v-all-time" class="view" hidden>
       <div class="head">
         <div><h2 id="atTitle">All-time worldwide</h2><p class="note" id="atNote"></p></div>
         <div class="ctrls">
+          <div class="seg lookSeg" role="group" aria-label="View as"><button data-l="posters" aria-pressed="true">Posters</button><button data-l="chart" aria-pressed="false">Chart</button></div>
           <div class="seg" role="group" aria-label="Gross measure" id="atMetric">
             <button data-m="ww" aria-pressed="true">Worldwide</button><button data-m="dom" aria-pressed="false">Domestic</button><button data-m="intl" aria-pressed="false">International</button><button data-m="ishare" aria-pressed="false">% Intl</button>
           </div>
@@ -273,6 +364,7 @@ footer p{margin:0 0 8px;max-width:80ch}
       <div class="head">
         <div><h2 id="yrTitle"></h2><p class="note" id="yrNote"></p></div>
         <div class="ctrls">
+          <div class="seg lookSeg" role="group" aria-label="View as"><button data-l="posters" aria-pressed="true">Posters</button><button data-l="chart" aria-pressed="false">Chart</button></div>
           <div class="seg" role="group" aria-label="Market" id="yMkt"><button data-k="ww" aria-pressed="true">Worldwide</button><button data-k="kr" aria-pressed="false">South Korea</button><button data-k="in" aria-pressed="false">India</button><button data-k="cn" aria-pressed="false">China</button><button data-k="jp" aria-pressed="false">Japan</button></div>
           <div class="seg adjSeg" id="yAdj" role="group" aria-label="Dollars"><button data-a="0" aria-pressed="true">Nominal</button><button data-a="1" aria-pressed="false">2025 $</button></div>
           <div class="stepper"><button id="yPrev" aria-label="Previous year">‹</button><select id="ySel" aria-label="Year"></select><button id="yNext" aria-label="Next year">›</button></div>
@@ -286,6 +378,7 @@ footer p{margin:0 0 8px;max-width:80ch}
     <section id="v-by-country" class="view" hidden>
       <div class="head">
         <div><h2 id="ctTitle"></h2><p class="note" id="ctNote"></p></div>
+        <div class="ctrls"><div class="seg lookSeg" role="group" aria-label="View as"><button data-l="posters" aria-pressed="true">Posters</button><button data-l="chart" aria-pressed="false">Chart</button></div></div>
       </div>
       <div class="chips" id="ctChips" role="group" aria-label="Country"></div>
       <ol class="board" id="ctBoard"></ol>
@@ -294,7 +387,7 @@ footer p{margin:0 0 8px;max-width:80ch}
     <section id="v-adjusted" class="view" hidden>
       <div class="head">
         <div><h2>Gone with the Wind still sold the most tickets</h2><p class="note">US &amp; Canada. Estimated tickets sold × an average ticket price, so films from every decade compete on equal terms. Gold tick marks the nominal gross.</p></div>
-        <div class="ctrls"><label class="l">Avg ticket $ <input id="tix" type="number" min="1" max="40" step="0.01" value="11.31" style="width:6.5em"></label><span class="tix-hint" id="tixHint" aria-live="polite"></span></div>
+        <div class="ctrls"><div class="seg lookSeg" role="group" aria-label="View as"><button data-l="posters" aria-pressed="true">Posters</button><button data-l="chart" aria-pressed="false">Chart</button></div><label class="l">Avg ticket $ <input id="tix" type="number" min="1" max="40" step="0.01" value="11.31" style="width:6.5em"></label><span class="tix-hint" id="tixHint" aria-live="polite"></span></div>
       </div>
       <div class="legend"><span><i style="background:var(--red)"></i>Adjusted gross</span><span><i style="background:var(--gold)"></i>Nominal gross</span></div>
       <ol class="board" id="adjBoard"></ol>
@@ -304,6 +397,7 @@ footer p{margin:0 0 8px;max-width:80ch}
       <div class="head">
         <div><h2 id="ecTitle">Biggest box-office profits</h2><p class="note" id="ecNote"></p></div>
         <div class="ctrls">
+          <div class="seg lookSeg" role="group" aria-label="View as"><button data-l="posters" aria-pressed="true">Posters</button><button data-l="chart" aria-pressed="false">Chart</button></div>
           <div class="seg" role="group" aria-label="Economics view" id="ecMode">
             <button data-e="profits" aria-pressed="true">Biggest profits</button><button data-e="roi" aria-pressed="false">Highest ROI</button><button data-e="bombs" aria-pressed="false">Biggest bombs</button><button data-e="legs" aria-pressed="false">Longest legs</button><button data-e="front" aria-pressed="false">Front-loaded</button>
           </div>
@@ -359,13 +453,18 @@ footer p{margin:0 0 8px;max-width:80ch}
   </div>
 </main>
 
+<dialog class="sheet" id="sheet" aria-labelledby="shT"><button type="button" class="sheet-x" id="shX" aria-label="Close">✕</button><div class="sheet-in" id="shIn"></div></dialog>
+
 <footer class="band">
   <div class="wrap">
+    <p>Posters and film summaries come from Wikipedia. Posters belong to their studios and are shown to identify each film. Cast, directors and genres come from Movie Map and Wikidata.</p>
     <p>Figures are lifetime grosses in millions of US dollars, including re-releases, compiled from public trackers (Box Office Mojo, The Numbers, Maoyan, Kogyo Tsushin, KOBIS, CNC, Canacine, Ancine, InsideKino, Numero, ICAA, Cinetel, Russian Film Fund) as known to December 24, 2026. 2026 films still in theaters are marked ~ and may still be rising. Treat everything as approximate.</p>
     <p>“2025 $” adjusts each film’s total by US consumer prices from its release year. Because lifetime totals include later re-releases, this slightly overstates older hits. The inflation-adjusted tab uses estimated admissions instead.</p>
   </div>
 </footer>
 
+<script src="films.js"></script>
+<script>if(window.FILM_ART)FILM_ART.url=p=>/^https:/.test(p)?p:FILM_ART.b+p</script>
 <script>
 /* Higher or Lower: Movies */
 {
@@ -388,7 +487,7 @@ const KEYS=['i','y','b','c','r'];
 const TH={"kids":["Spirited Away","The Lion King","WALL·E","Spider-Man: Into the Spider-Verse","Spider-Man: Across the Spider-Verse","Coco","Toy Story","Toy Story 3","Up","Finding Nemo","Howl's Moving Castle","Monsters, Inc.","Ratatouille","Inside Out","How to Train Your Dragon","Zootopia","The Incredibles","Aladdin","Beauty and the Beast","Soul","E.T. the Extra-Terrestrial","Shrek","Toy Story 2","Big Hero 6","Home Alone","Toy Story 4","Tangled","Moana","Despicable Me","Kung Fu Panda","Incredibles 2","Inside Out 2","Frozen","Shrek 2","Despicable Me 2","Finding Dory","Encanto","Beauty and the Beast (2017)","Jumanji","Mrs. Doubtfire","Elf","Sing","The Super Mario Bros. Movie","Wonka","Aladdin (2019)","Frozen II","The Lion King (2019)","Moana 2","Night at the Museum","Minions: The Rise of Gru","Sonic the Hedgehog","Sonic the Hedgehog 2","Minions","Kung Fu Panda 4","Despicable Me 4","Zootopia 2","Toy Story 5","The Wizard of Oz","Wicked","Harry Potter and the Sorcerer's Stone","Harry Potter and the Chamber of Secrets","Home Alone 2: Lost in New York","The Grinch","The Polar Express","Arthur Christmas","Klaus","The Santa Clause","How the Grinch Stole Christmas","Back to the Future","Snow White and the Seven Dwarfs","Pinocchio","Fantasia","Dumbo","Bambi","Cinderella","Alice in Wonderland (1951)","Peter Pan (1953)","Lady and the Tramp","Sleeping Beauty","One Hundred and One Dalmatians","Mary Poppins","The Sound of Music","The Jungle Book (1967)","The Aristocats","Willy Wonka & the Chocolate Factory","Robin Hood (1973)","The Muppet Movie","The NeverEnding Story","Nausicaä of the Valley of the Wind","The Goonies","FernGully: The Last Rainforest","Castle in the Sky","An American Tail","The Princess Bride","Who Framed Roger Rabbit","My Neighbor Totoro","The Land Before Time","The Little Mermaid","Honey, I Shrunk the Kids","Kiki's Delivery Service","Hook","The Addams Family","Porco Rosso","The Muppet Christmas Carol","The Mighty Ducks","Hocus Pocus","Cool Runnings","Free Willy","The Sandlot","Pocahontas","Casper","Babe","The Hunchback of Notre Dame","Space Jam","Matilda","Hercules","Anastasia","Mulan","A Bug's Life","The Prince of Egypt","The Parent Trap","Tarzan","Stuart Little","The Iron Giant","Dinosaur","Chicken Run","The Emperor's New Groove","Jimmy Neutron: Boy Genius","Atlantis: The Lost Empire","The Princess Diaries","Spy Kids","Ice Age","Lilo & Stitch","Scooby-Doo","Spirit: Stallion of the Cimarron","The Santa Clause 2","Freaky Friday","School of Rock","Shark Tale","The Chronicles of Narnia: The Lion, the Witch and the Wardrobe","Madagascar","Charlie and the Chocolate Factory","Ice Age: The Meltdown","Cars","Happy Feet","Over the Hedge","Monster House","Shrek the Third","The Simpsons Movie","Enchanted","Alvin and the Chipmunks","Bee Movie","Madagascar: Escape 2 Africa","The Chronicles of Narnia: Prince Caspian","Bolt","Ponyo","Ice Age: Dawn of the Dinosaurs","Night at the Museum: Battle of the Smithsonian","Monsters vs. Aliens","Coraline","Fantastic Mr. Fox","The Princess and the Frog","Cloudy with a Chance of Meatballs","Alice in Wonderland (2010)","Shrek Forever After","Megamind","Rio","Kung Fu Panda 2","Puss in Boots","Cars 2","Hugo","Ice Age: Continental Drift","Madagascar 3: Europe's Most Wanted","Brave","Wreck-It Ralph","Hotel Transylvania","Monsters University","The Croods","Oz the Great and Powerful","Maleficent","Rio 2","How to Train Your Dragon 2","The Lego Movie","Paddington","Cinderella (2015)","Hotel Transylvania 2","The Good Dinosaur","The Peanuts Movie","Paddington 2","The Jungle Book (2016)","The Secret Life of Pets","Kung Fu Panda 3","Trolls","Kubo and the Two Strings","Sing 2","Despicable Me 3","Wonder","Cars 3","The Boss Baby","Hotel Transylvania 3: Summer Vacation","Ralph Breaks the Internet","Mary Poppins Returns","Fantastic Beasts: The Crimes of Grindelwald","The Secret Life of Pets 2","Maleficent: Mistress of Evil","Pokémon Detective Pikachu","How to Train Your Dragon: The Hidden World","Onward","Luca","Raya and the Last Dragon","The Mitchells vs. the Machines","Turning Red","Lightyear","Puss in Boots: The Last Wish","The Bad Guys","Elemental","Teenage Mutant Ninja Turtles: Mutant Mayhem","The Boy and the Heron","The Little Mermaid (2023)","Wish","Migration","Trolls Band Together","Mufasa: The Lion King","Sonic the Hedgehog 3","The Wild Robot","Flow","A Minecraft Movie","Lilo & Stitch (2025)","How to Train Your Dragon (2025)","Elio","Freakier Friday","KPop Demon Hunters","Willow","Antz","Treasure Planet","Holes","Brother Bear","Cheaper by the Dozen","Wallace & Gromit: The Curse of the Were-Rabbit","Chicken Little","Robots","Evan Almighty","High School Musical 3: Senior Year","The Last Airbender","The Chronicles of Narnia: The Voyage of the Dawn Treader","The Smurfs","The Adventures of Tintin","Rango","ParaNorman","Frankenweenie","Rise of the Guardians","The Lorax","Penguins of Madagascar","Mr. Peabody & Sherman","Night at the Museum: Secret of the Tomb","Home","Goosebumps","Ice Age: Collision Course","The Angry Birds Movie","Miss Peregrine's Home for Peculiar Children","Ferdinand","The Lego Batman Movie","Peter Rabbit","Christopher Robin","Abominable","Spies in Disguise","Dolittle","The Croods: A New Age","Fantastic Beasts: The Secrets of Dumbledore","Haunted Mansion","Transformers One","The Garfield Movie","Paddington in Peru"],"horror":["Psycho","Alien","Aliens","The Shining","The Thing","Halloween","Jaws","The Silence of the Lambs","The Sixth Sense","Get Out","The Conjuring","A Quiet Place","It","Hereditary","Us","Scream","Alien: Romulus","World War Z","I Am Legend","The Exorcist","Rosemary's Baby","A Nightmare on Elm Street","The Ring","Saw","Paranormal Activity","Insidious","The Conjuring 2","It Chapter Two","Midsommar","Nope","Smile","Five Nights at Freddy's","Sinners","Weapons","Krampus","Gremlins","Frankenstein","Dracula","The Birds","Night of the Living Dead","The Texas Chain Saw Massacre","Black Christmas","Carrie","The Omen","Dawn of the Dead (1978)","Friday the 13th","An American Werewolf in London","The Evil Dead","Poltergeist","The Fly","The Lost Boys","Child's Play","Pet Sematary","Misery","Jacob's Ladder","Cape Fear","Bram Stoker's Dracula","Candyman","Interview with the Vampire","From Dusk Till Dawn","The Blair Witch Project","Sleepy Hollow","Scary Movie","American Psycho","Final Destination","Hannibal","The Others","Signs","28 Days Later","Van Helsing","Shaun of the Dead","Sweeney Todd: The Demon Barber of Fleet Street","The Mist","Cloverfield","Coraline","Zombieland","Drag Me to Hell","Prometheus","The Cabin in the Woods","Sinister","Annabelle","The Witch","Crimson Peak","Split","Don't Breathe","Train to Busan","Annabelle: Creation","Alien: Covenant","Halloween (2018)","The Nun","Annabelle Comes Home","Doctor Sleep","The Invisible Man (2020)","A Quiet Place Part II","The Conjuring: The Devil Made Me Do It","Last Night in Soho","X","Barbarian","The Menu","Scream VI","Evil Dead Rise","Talk to Me","M3GAN","A Quiet Place: Day One","Longlegs","The Substance","Nosferatu (2024)","Smile 2","Terrifier 3","Final Destination Bloodlines","28 Years Later","The Conjuring: Last Rites","Jaws 2","Gremlins 2: The New Batch","The Craft","Scream 2","I Know What You Did Last Summer","Deep Blue Sea","Hollow Man","Red Dragon","Underworld","Freddy vs. Jason","Identity","The Village","Dawn of the Dead (2004)","10 Cloverfield Lane","Lights Out","Happy Death Day","Zombieland: Double Tap","The Black Phone","Halloween Kills","Scream (2022)","Saw X","The Nun II","Heretic"],"action":["Die Hard","The Terminator","Terminator 2: Judgment Day","The Matrix","The Matrix Reloaded","The Matrix Revolutions","Mad Max: Fury Road","Furiosa: A Mad Max Saga","John Wick","John Wick: Chapter 4","Mission: Impossible – Fallout","Mission: Impossible – Ghost Protocol","Top Gun","Top Gun: Maverick","Speed","Predator","Raiders of the Lost Ark","Indiana Jones and the Last Crusade","Indiana Jones and the Temple of Doom","Indiana Jones and the Kingdom of the Crystal Skull","Indiana Jones and the Dial of Destiny","Gladiator","Gladiator II","Kill Bill: Vol. 1","Casino Royale","Skyfall","Spectre","No Time to Die","Heat","Fast Five","Furious 7","The Fate of the Furious","Fast X","Bad Boys for Life","Edge of Tomorrow","Total Recall","Léon: The Professional","The Fugitive","Armageddon","Independence Day","Transformers","Transformers: Revenge of the Fallen","Transformers: Dark of the Moon","Transformers: Age of Extinction","Aliens","Tenet","Pacific Rim","Godzilla Minus One","Kong: Skull Island","Godzilla vs. Kong","Godzilla x Kong: The New Empire","Red One","King Kong (1933)","Ben-Hur","Spartacus","The Magnificent Seven (1960)","Dr. No","The Great Escape","From Russia with Love","Goldfinger","A Fistful of Dollars","For a Few Dollars More","Once Upon a Time in the West","The Wild Bunch","Dirty Harry","The French Connection","The Poseidon Adventure","Enter the Dragon","The Towering Inferno","The Spy Who Loved Me","Mad Max","Moonraker","Rocky II","Escape from New York","For Your Eyes Only","Rocky III","First Blood","Conan the Barbarian","Octopussy","Beverly Hills Cop","The Karate Kid","Romancing the Stone","Rambo: First Blood Part II","Rocky IV","Commando","A View to a Kill","Lethal Weapon","RoboCop","Akira","Lethal Weapon 2","Licence to Kill","Road House","The Hunt for Red October","Die Hard 2","Teenage Mutant Ninja Turtles (1990)","Days of Thunder","Robin Hood: Prince of Thieves","Point Break","Backdraft","Lethal Weapon 3","The Last of the Mohicans","In the Line of Fire","Cliffhanger","Demolition Man","Tombstone","True Lies","Clear and Present Danger","Stargate","The Crow","Die Hard with a Vengeance","GoldenEye","Bad Boys","Waterworld","Ghost in the Shell (1995)","Mission: Impossible","The Rock","From Dusk Till Dawn","The Lost World: Jurassic Park","Air Force One","The Fifth Element","Face/Off","Tomorrow Never Dies","Con Air","Starship Troopers","Lethal Weapon 4","Godzilla (1998)","Rush Hour","The Mask of Zorro","Enemy of the State","Blade","Ronin","Rush Hour 2","The Mummy","The World Is Not Enough","Mission: Impossible 2","Charlie's Angels","Crouching Tiger, Hidden Dragon","Pearl Harbor","Jurassic Park III","The Mummy Returns","Planet of the Apes (2001)","The Fast and the Furious","Black Hawk Down","Lara Croft: Tomb Raider","Minority Report","Men in Black II","Die Another Day","The Bourne Identity","XXX","Terminator 3: Rise of the Machines","The Last Samurai","Bad Boys II","Master and Commander: The Far Side of the World","2 Fast 2 Furious","Kill Bill: Vol. 2","The Bourne Supremacy","Troy","I, Robot","Van Helsing","National Treasure","Collateral","Mr. & Mrs. Smith","Sin City","Mission: Impossible III","Apocalypto","Blood Diamond","Deja Vu","300","The Bourne Ultimatum","Live Free or Die Hard","National Treasure: Book of Secrets","Hot Fuzz","Quantum of Solace","Kung Fu Hustle","Wanted","Taken","Star Trek","Sherlock Holmes","Terminator Salvation","District 9","Fast & Furious","G.I. Joe: The Rise of Cobra","The Karate Kid (2010)","Clash of the Titans (2010)","Prince of Persia: The Sands of Time","Tron: Legacy","The Town","The Expendables","Scott Pilgrim vs. the World","Sherlock Holmes: A Game of Shadows","Rise of the Planet of the Apes","Drive","Real Steel","Men in Black 3","The Bourne Legacy","Taken 2","Looper","Snow White and the Huntsman","Dredd","Fast & Furious 6","Star Trek Into Darkness","Elysium","Oblivion","Dawn of the Planet of the Apes","Godzilla (2014)","The Hunger Games: Mockingjay – Part 1","Lucy","Fury","Kingsman: The Secret Service","Exodus: Gods and Kings","Teenage Mutant Ninja Turtles (2014)","The Maze Runner","Divergent","Mission: Impossible – Rogue Nation","The Hunger Games: Mockingjay – Part 2","San Andreas","Terminator Genisys","Creed","Spy","Star Trek Beyond","Jason Bourne","Train to Busan","Pirates of the Caribbean: Dead Men Tell No Tales","Baby Driver","War for the Planet of the Apes","Atomic Blonde","Kingsman: The Golden Circle","The Meg","Rampage","Bumblebee","Fast & Furious Presents: Hobbs & Shaw","Jumanji: The Next Level","John Wick: Chapter 3 – Parabellum","Godzilla: King of the Monsters","Men in Black: International","Alita: Battle Angel","Demon Slayer: Mugen Train","Fast & Furious 9","Jungle Cruise","Nobody","The Bad Guys","Bullet Train","Uncharted","The Lost City","RRR","Transformers: Rise of the Beasts","Mission: Impossible – Dead Reckoning Part One","Creed III","Dungeons & Dragons: Honor Among Thieves","The Equalizer 3","Mission: Impossible – The Final Reckoning","Bad Boys: Ride or Die","Kingdom of the Planet of the Apes","Civil War","The Fall Guy","Monkey Man","Jurassic World Rebirth","F1","Demon Slayer: Infinity Castle","The Accountant 2","Beverly Hills Cop II","Mortal Kombat (1995)","Wild Wild West","Deep Blue Sea","The Patriot","Gone in 60 Seconds","Shanghai Noon","Vertical Limit","Battle Royale","Hero","Underworld","The Italian Job","S.W.A.T.","3:10 to Yuma","Beowulf","Rush Hour 3","The Hurt Locker","10,000 BC","The Mummy: Tomb of the Dragon Emperor","Robin Hood (2010)","Salt","Unstoppable","Battleship","John Carter","Jack Reacher","The Lone Ranger","Olympus Has Fallen","White House Down","American Sniper","The Equalizer","300: Rise of an Empire","The Man from U.N.C.L.E.","The Divergent Series: Insurgent","Maze Runner: The Scorch Trials","Warcraft","Independence Day: Resurgence","Transformers: The Last Knight","Valerian and the City of a Thousand Planets","The Mummy (2017)","Skyscraper","Terminator: Dark Fate","Gemini Man","The Gentlemen","The Northman","Meg 2: The Trench"],"super":["The Dark Knight","The Dark Knight Rises","Batman Begins","The Batman","The Avengers","Avengers: Age of Ultron","Avengers: Infinity War","Avengers: Endgame","Spider-Man: Into the Spider-Verse","Spider-Man: Across the Spider-Verse","Spider-Man","Spider-Man 2","Spider-Man 3","Spider-Man: Homecoming","Spider-Man: Far From Home","Spider-Man: No Way Home","Spider-Man: Brand New Day","Iron Man","Iron Man 3","Guardians of the Galaxy","Guardians of the Galaxy Vol. 3","Thor: Ragnarok","Thor: Love and Thunder","Logan","X-Men: Days of Future Past","Deadpool","Deadpool & Wolverine","Captain America: Civil War","Captain America: The Winter Soldier","Doctor Strange","Doctor Strange in the Multiverse of Madness","Black Panther","Black Panther: Wakanda Forever","Wonder Woman","Ant-Man","Ant-Man and the Wasp: Quantumania","Shang-Chi and the Legend of the Ten Rings","Captain Marvel","The Marvels","Black Widow","Eternals","Aquaman","Aquaman and the Lost Kingdom","Man of Steel","Batman v Superman: Dawn of Justice","Justice League","Suicide Squad","The Suicide Squad","Venom","Venom: The Last Dance","Morbius","Madame Web","Joker","Joker: Folie à Deux","The Incredibles","Incredibles 2","Big Hero 6","Hancock","Superman","Superman II","Batman (1989)","Batman Returns","The Crow","Batman Forever","Batman & Robin","Blade","X-Men","Unbreakable","X2","Hulk","Daredevil","Fantastic Four (2005)","X-Men: The Last Stand","Superman Returns","Fantastic Four: Rise of the Silver Surfer","The Incredible Hulk","Hellboy II: The Golden Army","X-Men Origins: Wolverine","Watchmen","Iron Man 2","Kick-Ass","Thor","Captain America: The First Avenger","X-Men: First Class","The Amazing Spider-Man","Thor: The Dark World","The Wolverine","The Amazing Spider-Man 2","X-Men: Apocalypse","Guardians of the Galaxy Vol. 2","Wonder Woman 1984","Ant-Man and the Wasp","Deadpool 2","Shazam!","Dark Phoenix","Glass","Birds of Prey","Venom: Let There Be Carnage","Black Adam","Blue Beetle","Captain America: Brave New World","Thunderbolts*","Superman (2025)","The Fantastic Four: First Steps","Hellboy (2004)","Ghost Rider","Green Lantern","Chronicle","Fantastic Four (2015)"],"xmas":["It's a Wonderful Life","Home Alone","Elf","Die Hard","Home Alone 2: Lost in New York","How the Grinch Stole Christmas","The Grinch","The Polar Express","A Christmas Carol","Love Actually","The Santa Clause","A Christmas Story","National Lampoon's Christmas Vacation","The Nightmare Before Christmas","Miracle on 34th Street","The Holiday","Arthur Christmas","Klaus","Gremlins","Bad Santa","Jingle All the Way","Four Christmases","Scrooged","Krampus","Red One","The Holdovers","White Christmas","Black Christmas","Trading Places","Lethal Weapon","Edward Scissorhands","Die Hard 2","Batman Returns","The Muppet Christmas Carol","Eyes Wide Shut","The Santa Clause 2","Terrifier 3","Rise of the Guardians"],"oscars":["The Godfather","The Godfather Part II","The Lord of the Rings: The Return of the King","Schindler's List","Forrest Gump","One Flew Over the Cuckoo's Nest","The Silence of the Lambs","Gladiator","Spirited Away","Parasite","The Departed","Casablanca","WALL·E","Spider-Man: Into the Spider-Verse","Amadeus","Coco","Oppenheimer","Toy Story 3","Up","Braveheart","American Beauty","Lawrence of Arabia","The Sting","Finding Nemo","No Country for Old Men","A Beautiful Mind","Green Book","Gone with the Wind","Unforgiven","Ratatouille","Inside Out","12 Years a Slave","Spotlight","Rocky","Platoon","Million Dollar Baby","Zootopia","The Incredibles","The King's Speech","Slumdog Millionaire","Soul","Titanic","Shrek","Big Hero 6","Everything Everywhere All at Once","Toy Story 4","Argo","Birdman","Frozen","Moonlight","The Shape of Water","Encanto","Rebecca","All About Eve","On the Waterfront","The Bridge on the River Kwai","Ben-Hur","The Apartment","West Side Story (1961)","My Fair Lady","The Sound of Music","In the Heat of the Night","Midnight Cowboy","Patton","The French Connection","Annie Hall","The Deer Hunter","Kramer vs. Kramer","Chariots of Fire","Gandhi","Terms of Endearment","Out of Africa","Rain Man","Driving Miss Daisy","Dances with Wolves","The English Patient","Shakespeare in Love","Chicago","Happy Feet","The Artist","Brave","CODA","The Boy and the Heron","Anora","Flow","One Battle After Another","KPop Demon Hunters","Crash","Wallace & Gromit: The Curse of the Were-Rabbit","The Hurt Locker","Rango"],"anim":["Spirited Away","Grave of the Fireflies","The Lion King","Spider-Man: Into the Spider-Verse","Coco","Your Name","Toy Story","Toy Story 3","Up","Princess Mononoke","Finding Nemo","Howl's Moving Castle","Monsters, Inc.","Ratatouille","Inside Out","How to Train Your Dragon","Zootopia","The Incredibles","Aladdin","Beauty and the Beast","Soul","Shrek","Toy Story 2","Big Hero 6","Toy Story 4","Tangled","Moana","Despicable Me","Kung Fu Panda","Incredibles 2","Inside Out 2","Frozen","Shrek 2","Despicable Me 2","Finding Dory","Encanto","Sing","The Super Mario Bros. Movie","The Lion King (2019)","Moana 2","Minions: The Rise of Gru","Minions","Kung Fu Panda 4","Despicable Me 4","Zootopia 2","Toy Story 5","The Grinch","The Polar Express","A Christmas Carol","The Nightmare Before Christmas","Arthur Christmas","Klaus","Snow White and the Seven Dwarfs","Pinocchio","Dumbo","Bambi","Cinderella","Alice in Wonderland (1951)","Peter Pan (1953)","Lady and the Tramp","Sleeping Beauty","One Hundred and One Dalmatians","The Jungle Book (1967)","The Aristocats","Robin Hood (1973)","Nausicaä of the Valley of the Wind","FernGully: The Last Rainforest","Castle in the Sky","An American Tail","Akira","My Neighbor Totoro","The Land Before Time","The Little Mermaid","Kiki's Delivery Service","Porco Rosso","Pocahontas","Ghost in the Shell (1995)","The Hunchback of Notre Dame","Hercules","Anastasia","Mulan","A Bug's Life","The Prince of Egypt","Tarzan","The Iron Giant","Chicken Run","The Emperor's New Groove","Jimmy Neutron: Boy Genius","Ice Age","Lilo & Stitch","Spirit: Stallion of the Cimarron","Shark Tale","Madagascar","Corpse Bride","Ice Age: The Meltdown","Cars","Over the Hedge","Monster House","Shrek the Third","The Simpsons Movie","Bee Movie","Madagascar: Escape 2 Africa","Bolt","Ponyo","Ice Age: Dawn of the Dinosaurs","Monsters vs. Aliens","Coraline","Fantastic Mr. Fox","The Princess and the Frog","Cloudy with a Chance of Meatballs","Shrek Forever After","Megamind","Rio","Kung Fu Panda 2","Puss in Boots","Cars 2","Ice Age: Continental Drift","Madagascar 3: Europe's Most Wanted","Brave","Wreck-It Ralph","Hotel Transylvania","Monsters University","The Croods","Rio 2","How to Train Your Dragon 2","Hotel Transylvania 2","The Good Dinosaur","The Peanuts Movie","The Secret Life of Pets","Kung Fu Panda 3","Trolls","Kubo and the Two Strings","Sing 2","Despicable Me 3","Cars 3","The Boss Baby","Hotel Transylvania 3: Summer Vacation","Ralph Breaks the Internet","The Secret Life of Pets 2","How to Train Your Dragon: The Hidden World","Onward","Luca","Raya and the Last Dragon","The Mitchells vs. the Machines","Turning Red","Lightyear","Puss in Boots: The Last Wish","The Bad Guys","Elemental","Teenage Mutant Ninja Turtles: Mutant Mayhem","The Boy and the Heron","Wish","Migration","Trolls Band Together","Mufasa: The Lion King","The Wild Robot","Flow","Elio","KPop Demon Hunters","Antz","Treasure Planet","Brother Bear","Wallace & Gromit: The Curse of the Were-Rabbit","Chicken Little","Robots","Beowulf","The Adventures of Tintin","Rango","ParaNorman","Frankenweenie","Rise of the Guardians","The Lorax","Penguins of Madagascar","Mr. Peabody & Sherman","Home","Ice Age: Collision Course","The Angry Birds Movie","Ferdinand","The Lego Batman Movie","Abominable","Spies in Disguise","The Croods: A New Age","Transformers One","The Garfield Movie"]};
 const THS={};for(const k in TH)THS[k]=new Set(TH[k]);
 const EXTRA={};for(const f of F){EXTRA[f.t+'|'+f.y]=f;if(!EXTRA[f.t])EXTRA[f.t]=f}
-window.BOL_EXTRA=EXTRA;
+window.BOL_EXTRA=EXTRA;window.BOL_GAME={F,THS};
 const F0=F.filter(f=>!f.x),TP=()=>S.th==='all'?F:S.th==='y90s'?F.filter(f=>f.y>=1990&&f.y<=1999):S.th==='y00s'?F.filter(f=>f.y>=2000&&f.y<=2009):F.filter(f=>THS[S.th].has(f.t)),tk=k=>S.th==='all'?k:k+'-'+S.th,FILMS=m=>m==='streak'||m==='rank'||m==='line'||m==='money'||m==='guess';
 /* a title like "Superman (2025)" gives its release year away, so it sits out every release-year round */
 const YT=/\(\d{4}\)/,has=(f,k)=>f[k]!=null&&!(k==='y'&&YT.test(f.t));
@@ -408,7 +507,8 @@ function pickPair(k,R,keep,diff,recent,src){
 }
 const PC=store.get('posters-v2',{}),pend={},pk=f=>f.p?'p:'+f.t:f.t;
 function poster(f){
- const K=pk(f);
+ const K=pk(f),A=!f.p&&window.FILM_ART&&FILM_ART.f[f.t+'|'+f.y];
+ if(A&&A[2])return Promise.resolve(FILM_ART.url(A[2]));
  if(K in PC)return Promise.resolve(PC[K]);
  if(pend[K])return pend[K];
  if(!window.fetch)return Promise.resolve('');
@@ -632,7 +732,7 @@ function drawRank(focus){
   const n=document.createElement('span');n.className='rn';n.textContent=i+1;
   const th=document.createElement('span');th.className='th';th.setAttribute('aria-hidden','true');
   const sb=u=>{if(u)th.style.backgroundImage='url("'+u.replace(/["\\()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())+'")'};
-  if(pk(f) in PC)sb(PC[pk(f)]);else poster(f).then(sb);
+  poster(f).then(sb);
   const t=document.createElement('span');t.className='rt';t.textContent=f.t;
   if(r.done){const y=document.createElement('small');y.textContent=f.y;t.append(y)}
   const mv=document.createElement('span');mv.className='mv';
@@ -673,7 +773,7 @@ function lockRank(){
 }
 function setTh(th,f){
  const sb=u=>{if(u)th.style.backgroundImage='url("'+u.replace(/["\\()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase())+'")'};
- if(pk(f) in PC)sb(PC[pk(f)]);else poster(f).then(sb);
+ poster(f).then(sb);
 }
 const PPL=r=>r.split('\n').map(l=>{const[t,d,n,b,o]=l.split('|');return{t,p:1,d:+d,n:+n,b:+b,o:+o}});
 const DIRS=PPL(`Steven Spielberg|1974|33|10600|3
@@ -1439,7 +1539,9 @@ const F=RAW.trim().split('\n').map(l=>{const[t,y,w,d,e]=l.split('|');return{t,y:
 const CPI={"1980":82.4,"1981":90.9,"1982":96.5,"1983":99.6,"1984":103.9,"1985":107.6,"1986":109.6,"1987":113.6,"1988":118.3,"1989":124,"1990":130.7,"1991":136.2,"1992":140.3,"1993":144.5,"1994":148.2,"1995":152.4,"1996":156.9,"1997":160.5,"1998":163,"1999":166.6,"2000":172.2,"2001":177.1,"2002":179.9,"2003":184,"2004":188.9,"2005":195.3,"2006":201.6,"2007":207.3,"2008":215.3,"2009":214.5,"2010":218.1,"2011":224.9,"2012":229.6,"2013":233,"2014":236.7,"2015":237,"2016":240,"2017":245.1,"2018":251.1,"2019":255.7,"2020":258.8,"2021":271,"2022":292.7,"2023":304.7,"2024":313.7,"2025":322.2,"2026":322.2};
 const adjF=y=>CPI[2025]/(CPI[y]||CPI[2025]);
 const MMQ={"Frozen II":"Q24733929","Avengers: Doomsday":"Q113244839","Wicked: For Good":"Q114817050","300":"Q131390","2012":"Q184605","Avatar":"Q24871","Avengers: Endgame":"Q23781155","Avatar: The Way of Water":"Q3604746","Titanic":"Q44578","Star Wars: The Force Awakens":"Q6074","Avengers: Infinity War":"Q23780914","Spider-Man: No Way Home":"Q68934496","Zootopia 2":"Q116764712","Inside Out 2":"Q113877606","Jurassic World":"Q3512046","The Lion King":"Q36479","The Avengers":"Q182218","Furious 7":"Q14650496","Top Gun: Maverick":"Q31202708","Barbie":"Q55436290","Avengers: Age of Ultron":"Q14171368","Avatar: Fire and Ash":"Q29580929","The Super Mario Bros. Movie":"Q108671102","Black Panther":"Q23780734","Harry Potter and the Deathly Hallows – Part 2":"Q232009","Deadpool & Wolverine":"Q102180106","Star Wars: The Last Jedi":"Q18486021","Jurassic World: Fallen Kingdom":"Q21877685","Frozen":"Q246283","Beauty and the Beast":"Q179673","Incredibles 2":"Q24832112","The Fate of the Furious":"Q19829521","Iron Man 3":"Q209538","Minions":"Q13619743","Captain America: Civil War":"Q18407657","Aquaman":"Q22998395","The Lord of the Rings: The Return of the King":"Q131074","Spider-Man: Far From Home":"Q27985819","Captain Marvel":"Q23781129","Transformers: Dark of the Moon":"Q232774","Skyfall":"Q4941","Jurassic Park":"Q167726","Transformers: Age of Extinction":"Q6151665","The Dark Knight Rises":"Q189330","Joker":"Q42759035","Star Wars: The Rise of Skywalker":"Q20977110","Toy Story 4":"Q18517638","Toy Story 3":"Q187278","Pirates of the Caribbean: Dead Man's Chest":"Q161087","Moana 2":"Q124457266","Aladdin":"Q215518","Pirates of the Caribbean: On Stranger Tides":"Q183555","Lilo & Stitch":"Q59395971","Finding Dory":"Q9321426","Star Wars: Episode I – The Phantom Menace":"Q165713","Alice in Wonderland":"Q174385","Zootopia":"Q15270647","Harry Potter and the Philosopher's Stone":"Q102438","The Hobbit: An Unexpected Journey":"Q80379","The Dark Knight":"Q163872","Jurassic World Dominion":"Q55178974","Despicable Me 3":"Q22997984","Despicable Me 4":"Q113373276","The Jungle Book":"Q16857406","Jumanji: Welcome to the Jungle":"Q20762680","The Hobbit: The Battle of the Five Armies":"Q919649","Pirates of the Caribbean: At World's End":"Q54274","The Hobbit: The Desolation of Smaug":"Q719915","A Minecraft Movie":"Q40083273","Doctor Strange in the Multiverse of Madness":"Q64211112","Harry Potter and the Order of the Phoenix":"Q102235","Finding Nemo":"Q132863","Minions: The Rise of Gru":"Q60997779","The Lord of the Rings: The Two Towers":"Q164963","Harry Potter and the Half-Blood Prince":"Q161687","Shrek 2":"Q485983","The Battle at Lake Changjin":"Q107273994","Bohemian Rhapsody":"Q27894574","Harry Potter and the Chamber of Secrets":"Q102244","Harry Potter and the Goblet of Fire":"Q102225","Spider-Man 3":"Q182212","Ice Age: Dawn of the Dinosaurs":"Q179503","The Lord of the Rings: The Fellowship of the Ring":"Q127367","Spider-Man: Homecoming":"Q23010088","Spectre":"Q18602670","Ice Age: Continental Drift":"Q35951","The Secret Life of Pets":"Q18844656","Batman v Superman: Dawn of Justice":"Q14772351","Jurassic World Rebirth":"Q124380480","Star Wars: Episode III – Revenge of the Sith":"Q42051","The Hunger Games: Catching Fire":"Q574583","Guardians of the Galaxy Vol. 2":"Q20001199","Black Panther: Wakanda Forever":"Q54860489","Inside Out":"Q6144664","Venom":"Q23006268","Thor: Ragnarok":"Q22665878","Guardians of the Galaxy Vol. 3":"Q29226331","Inception":"Q25188","Transformers: Revenge of the Fallen":"Q191100","The Twilight Saga: Breaking Dawn – Part 2":"Q60487","Spider-Man":"Q484442","Wonder Woman":"Q20502242","Independence Day":"Q105387","Fantastic Beasts and Where to Find Them":"Q18199330","Shrek the Third":"Q486588","Jumanji: The Next Level":"Q60501923","Harry Potter and the Prisoner of Azkaban":"Q102448","Mission: Impossible – Fallout":"Q29261993","Indiana Jones and the Kingdom of the Crystal Skull":"Q182373","Fast & Furious 6":"Q5516100","Spider-Man 2":"Q190145","Deadpool 2":"Q25431158","Deadpool":"Q19347291","No Time to Die":"Q21534241","Guardians of the Galaxy":"Q5887360","The Batman":"Q61117344","Thor: Love and Thunder":"Q65768604","The Da Vinci Code":"Q160560","Maleficent":"Q172271","The Amazing Spider-Man":"Q229808","Wicked":"Q24797403","The Hunger Games: Mockingjay – Part 1":"Q4142083","Shrek Forever After":"Q208131","X-Men: Days of Future Past":"Q4985891","The Chronicles of Narnia: The Lion, the Witch and the Wardrobe":"Q485803","Monsters University":"Q641362","The Matrix Reloaded":"Q189600","Madagascar 3: Europe's Most Wanted":"Q244247","Suicide Squad":"Q18604504","Up":"Q174811","Interstellar":"Q13417189","F9":"Q29466808","Gravity":"Q2579784","Mufasa: The Lion King":"Q114242678","Dune: Part Two":"Q109228991","Captain America: The Winter Soldier":"Q1765358","The Twilight Saga: Breaking Dawn – Part 1":"Q60506","Dawn of the Planet of the Apes":"Q11220194","The Amazing Spider-Man 2":"Q4254026","Transformers":"Q171453","The Twilight Saga: New Moon":"Q116928","Fast X":"Q31271369","The Twilight Saga: Eclipse":"Q217010","The Hunger Games":"Q212965","Mission: Impossible – Ghost Protocol":"Q628154","Spider-Man: Across the Spider-Verse":"Q76448600","Mission: Impossible – Rogue Nation":"Q17548046","Forrest Gump":"Q134773","The Sixth Sense":"Q183063","Man of Steel":"Q622769","Kung Fu Panda 2":"Q487447","Ice Age: The Meltdown":"Q190910","Fantastic Beasts: The Crimes of Grindelwald":"Q18199331","Pirates of the Caribbean: The Curse of the Black Pearl":"Q46717","Men in Black 3":"Q327713","The Hunger Games: Mockingjay – Part 2":"Q10307713","Star Wars: Episode II – Attack of the Clones":"Q181069","Thor: The Dark World":"Q1201853","How to Train Your Dragon":"Q373096","Kung Fu Panda":"Q129193","F1":"Q114246242","Hancock":"Q220376","The Martian":"Q18547944","Fast Five":"Q401976","Iron Man 2":"Q205028","Ratatouille":"Q170035","The Lost World: Jurassic Park":"Q200873","Superman":"Q116547790","Casino Royale":"Q151904","The Passion of the Christ":"Q51668","Mamma Mia!":"Q188850","War of the Worlds":"Q202028","Madagascar: Escape 2 Africa":"Q188474","Mission: Impossible – The Final Reckoning":"Q61876374","Quantum of Solace":"Q181540","Men in Black":"Q51416","The Hangover Part II":"Q274748","Iron Man":"Q192724","I Am Legend":"Q212689","Monsters, Inc.":"Q187726","Godzilla x Kong: The New Empire":"Q113360912","Mission: Impossible – Dead Reckoning Part One":"Q61876370","The Little Mermaid":"Q190135","Night at the Museum":"Q387601","The Smurfs":"Q454398","Cars 2":"Q192212","King Kong":"Q160215","Armageddon":"Q208344","The Day After Tomorrow":"Q14320","Mission: Impossible 2":"Q505790","Despicable Me":"Q4447","Madagascar":"Q174555","The Simpsons Movie":"Q182254","Sherlock Holmes":"Q200396","Meet the Fockers":"Q740489","Fantastic Four: First Steps":"Q105105219","WALL-E":"Q104905","Terminator 2: Judgment Day":"Q170564","Venom: Let There Be Carnage":"Q60498064","Ghost":"Q49003","Troy":"Q186587","Twister":"Q683663","Bruce Almighty":"Q207816","Shrek":"Q483815","Angels & Demons":"Q192934","Puss in Boots: The Last Wish":"Q31271384","Venom: The Last Dance":"Q113371337","Home Alone":"Q105031","Godzilla vs. Kong":"Q56307503","The Hangover":"Q219315","Gladiator":"Q128518","Pretty Woman":"Q207954","Cars":"Q182153","X-Men: The Last Stand":"Q221168","Mission: Impossible":"Q1741232","National Treasure: Book of Secrets":"Q388360","The Last Samurai":"Q207130","Ocean's Eleven":"Q205447","Pearl Harbor":"Q194413","Men in Black II":"Q156597","The Mummy Returns":"Q320461","Dune":"Q60834962","Terminator 3: Rise of the Machines":"Q29054009","Die Another Day":"Q30931","Shang-Chi and the Legend of the Ten Rings":"Q65768589","Cast Away":"Q213411","The Matrix Revolutions":"Q207536","Bad Boys for Life":"Q29021224","The Chronicles of Narnia: Prince Caspian":"Q222023","Signs":"Q22432","X2":"Q219776","Mission: Impossible III":"Q288173","Superman Returns":"Q328695","Happy Feet":"Q126800","Ice Age":"Q305250","What Women Want":"Q156394","Hitch":"Q943338","Batman Begins":"Q166262","Shark Tale":"Q120367","Tenet":"Q63985561","My Big Fat Greek Wedding":"Q525415","Jurassic Park III":"Q1102220","Planet of the Apes":"Q469624","Minority Report":"Q244604","Hannibal":"Q722682","Dinosaur":"Q476329","How the Grinch Stole Christmas":"Q131864","Meet the Parents":"Q623724","The Perfect Storm":"Q508349","Sonic the Hedgehog":"Q29906232","X-Men":"Q106182","Scary Movie":"Q219424","Dolittle":"Q38689704","Birds of Prey":"Q57177410","Oppenheimer":"Q108839994","Harry Potter and the Deathly Hallows – Part 1":"Q161678","Despicable Me 2":"Q637212","The Incredibles":"Q213326","Tangled":"Q188439","Mr. & Mrs. Smith":"Q191040","Charlie and the Chocolate Factory":"Q218235","National Treasure":"Q309366","Bad Boys II":"Q539269","The Empire Strikes Back":"Q181795","Superman II":"Q267672","The Gods Must Be Crazy":"Q647665","Airplane!":"Q497256","The Blues Brothers":"Q109767","9 to 5":"Q1466657","Private Benjamin":"Q83649","Ordinary People":"Q503313","Any Which Way You Can":"Q1939405","Coal Miner's Daughter":"Q1285467","Raiders of the Lost Ark":"Q174284","For Your Eyes Only":"Q332330","The Cannonball Run":"Q759359","Porky's":"Q1284961","On Golden Pond":"Q451603","Arthur":"Q627438","Stripes":"Q174153","Das Boot":"Q62730","Clash of the Titans":"Q1049545","The Fox and the Hound":"Q40302","E.T. the Extra-Terrestrial":"Q11621","Rocky III":"Q241504","Tootsie":"Q221249","An Officer and a Gentleman":"Q1132575","Gandhi":"Q202211","First Blood":"Q244963","Poltergeist":"Q497622","Star Trek II: The Wrath of Khan":"Q465478","48 Hrs.":"Q844887","Conan the Barbarian":"Q309003","Return of the Jedi":"Q181803","Flashdance":"Q611043","Octopussy":"Q204398","Terms of Endearment":"Q185071","Never Say Never Again":"Q180279","Sudden Impact":"Q785461","Staying Alive":"Q155458","WarGames":"Q504697","Trading Places":"Q504151","Jaws 3-D":"Q1199837","Ghostbusters":"Q108745","Indiana Jones and the Temple of Doom":"Q179215","Beverly Hills Cop":"Q722267","Gremlins":"Q241958","Police Academy":"Q1248429","The Karate Kid":"Q846679","Romancing the Stone":"Q502629","The NeverEnding Story":"Q316555","Amadeus":"Q190956","Star Trek III: The Search for Spock":"Q221305","Back to the Future":"Q91540","Rocky IV":"Q387638","Rambo: First Blood Part II":"Q319783","Out of Africa":"Q208266","A View to a Kill":"Q332368","Witness":"Q488041","Police Academy 2: Their First Assignment":"Q589896","The Color Purple":"Q223299","The Jewel of the Nile":"Q759420","Cocoon":"Q1105463","Top Gun":"Q110138","Cobra":"Q637290","Aliens":"Q104814","Platoon":"Q190643","Star Trek IV: The Voyage Home":"Q471842","The Karate Kid Part II":"Q1418251","Heartbreak Ridge":"Q741196","Police Academy 3: Back in Training":"Q610435","Children of a Lesser God":"Q1323446","9½ Weeks":"Q644552","Fatal Attraction":"Q504157","Beverly Hills Cop II":"Q525860","Three Men and a Baby":"Q1540124","Dirty Dancing":"Q253978","The Living Daylights":"Q272064","The Untouchables":"Q108525","Moonstruck":"Q1336107","Lethal Weapon":"Q462447","Full Metal Jacket":"Q243439","The Secret of My Success":"Q496227","Rain Man":"Q188845","Who Framed Roger Rabbit":"Q379873","Coming to America":"Q493755","Crocodile Dundee II":"Q1140745","Twins":"Q785157","Rambo III":"Q392355","A Fish Called Wanda":"Q466186","Cocktail":"Q1105359","The Naked Gun: From the Files of Police Squad!":"Q832047","Big":"Q858467","Indiana Jones and the Last Crusade":"Q185658","Batman":"Q116852","Back to the Future Part II":"Q109331","Look Who's Talking":"Q1324330","Dead Poets Society":"Q106316","Lethal Weapon 2":"Q751767","Honey, I Shrunk the Kids":"Q1426248","Ghostbusters II":"Q492214","When Harry Met Sally...":"Q471169","Dances With Wolves":"Q20456","Total Recall":"Q222018","Back to the Future Part III":"Q230552","Die Hard 2":"Q105993","Presumed Innocent":"Q777629","Kindergarten Cop":"Q257630","Teenage Mutant Ninja Turtles":"Q58439","Robin Hood: Prince of Thieves":"Q486822","Hook":"Q646389","The Silence of the Lambs":"Q133654","JFK":"Q741823","The Naked Gun 2½: The Smell of Fear":"Q502979","The Addams Family":"Q1210947","Cape Fear":"Q501995","Hot Shots!":"Q832105","The Bodyguard":"Q725946","Home Alone 2: Lost in New York":"Q221202","Basic Instinct":"Q146673","Lethal Weapon 3":"Q751769","Batman Returns":"Q189054","A Few Good Men":"Q108946","Sister Act":"Q776302","Bram Stoker's Dracula":"Q107325","Wayne's World":"Q1146194","Mrs. Doubtfire":"Q483852","The Fugitive":"Q156309","Schindler's List":"Q483941","The Firm":"Q821692","Indecent Proposal":"Q603448","Cliffhanger":"Q824389","Sleepless in Seattle":"Q107167","Philadelphia":"Q204057","The Pelican Brief":"Q728404","True Lies":"Q110397","The Mask":"Q219421","Speed":"Q108006","The Flintstones":"Q602094","Dumb and Dumber":"Q462418","Four Weddings and a Funeral":"Q901213","Interview with the Vampire":"Q318910","Clear and Present Danger":"Q1392442","Toy Story":"Q171048","Die Hard with a Vengeance":"Q106871","GoldenEye":"Q19089","Apollo 13":"Q106428","Pocahontas":"Q218894","Batman Forever":"Q221345","Seven":"Q190908","Casper":"Q1048166","Waterworld":"Q272595","Jumanji":"Q222939","The Rock":"Q216720","The Hunchback of Notre Dame":"Q213787","101 Dalmatians":"Q8594","Ransom":"Q752362","The Nutty Professor":"Q936576","Jerry Maguire":"Q329131","Space Jam":"Q207659","Tomorrow Never Dies":"Q207916","Air Force One":"Q407184","As Good as It Gets":"Q221594","Liar Liar":"Q48980","My Best Friend's Wedding":"Q918380","The Fifth Element":"Q106506","The Full Monty":"Q775970","Saving Private Ryan":"Q165817","Godzilla":"Q24075","There's Something About Mary":"Q177374","A Bug's Life":"Q216153","Deep Impact":"Q49498","Mulan":"Q537407","Dr. Dolittle":"Q663014","Shakespeare in Love":"Q182944","Lethal Weapon 4":"Q429397","Toy Story 2":"Q187266","The Matrix":"Q83495","Tarzan":"Q208696","The Mummy":"Q202508","Notting Hill":"Q200672","The World Is Not Enough":"Q212145","American Beauty":"Q25139","Austin Powers: The Spy Who Shagged Me":"Q487978","Spider-Man: Brand New Day":"Q113244935","The Odyssey":"Q131547207","Toy Story 5":"Q113641997","Michael":"Q116677364","The Super Mario Galaxy Movie":"Q124806421","The Devil Wears Prada 2":"Q134611972","Project Hail Mary":"Q107105860","The Hunger Games: Sunrise on the Reaping":"Q126390739","Minions & Monsters":"Q127605787","Resident Evil":"Q136565785"};
-const filmQ=(t,y)=>MMQ[t]||(window.BOL_EXTRA&&((y&&window.BOL_EXTRA[t+'|'+y]&&window.BOL_EXTRA[t+'|'+y].q)||(window.BOL_EXTRA[t]&&window.BOL_EXTRA[t].q)))||'';
+const mapQ=(t,y)=>MMQ[t]||(window.BOL_EXTRA&&((y&&window.BOL_EXTRA[t+'|'+y]&&window.BOL_EXTRA[t+'|'+y].q)||(window.BOL_EXTRA[t]&&window.BOL_EXTRA[t].q)))||'';
+/* films.js ids are checked against the release year, so they win over a title-only match (Aladdin 2019, not 1992) */
+const filmQ=(t,y)=>{const q=mapQ(t,y),a=window.FILM_ART&&FILM_ART.f[t+'|'+y];return q&&a&&a[0]?a[0]:q};
 const mapLink=(t,y)=>{const q=filmQ(t,y);return q?`<a class="map-lk" target="_blank" rel="noopener" href="https://zachzc3.github.io/movie-map/#${q}" title="Open on Movie Map">Map ↗</a>`:''};
 const PROFITS=[["Avatar",2009,2924,237,2403,"Q24871"],["Avengers: Endgame",2019,2943,378,2111,"Q23781155"],["Spider-Man: Brand New Day",2026,2540,225,2045,"Q113244935"],["Titanic",1997,2264,200,1824,"Q44578"],["Zootopia 2",2025,1870,150,1540,"Q116764712"],["Spider-Man: No Way Home",2021,1922,200,1482,"Q68934496"],["Avatar: The Way of Water",2022,2334,405,1443,"Q3604746"],["Jurassic World",2015,1671,183,1268,"Q3512046"],["The Odyssey",2026,1813,250,1263,"Q131547207"],["Inside Out 2",2024,1699,200,1259,"Q113877606"],["Avengers: Infinity War",2018,2052,363,1253,"Q23780914"],["Barbie",2023,1448,137,1147,"Q55436290"],["Frozen II",2019,1453,150,1123,"Q24733929"],["Top Gun: Maverick",2022,1503,174,1120,"Q31202708"],["The Lion King",2019,1662,255,1101,"Q27044293"],["The Avengers",2012,1521,223,1030,"Q182218"],["Minions",2015,1159,74,996,"Q13619743"],["Furious 7",2015,1515,250,965,"Q14650496"],["Frozen",2013,1290,150,960,"Q246283"],["Joker",2019,1079,63,940,"Q42759035"],["The Lord of the Rings: The Return of the King",2003,1138,94,931,"Q131074"],["Jurassic Park",1993,1058,60,926,"Q167726"],["Black Panther",2018,1350,200,910,"Q23780734"],["The Lion King",1994,979,45,880,"Q36479"],["Lilo & Stitch",2025,1038,100,818,"Q59395971"],["Beauty and the Beast",2017,1266,208,808,"Q19946102"],["Despicable Me 2",2013,971,76,804,"Q637212"],["Incredibles 2",2018,1243,200,803,"Q24832112"],["Star Wars: Episode I – The Phantom Menace",1999,1047,114,796,"Q165713"],["Harry Potter and the Deathly Hallows – Part 2",2011,1342,250,792,"Q232009"]];
 /* Curated micro-budget ROI legends: [title, year, worldwide $M, budget $M] */
@@ -2163,9 +2265,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=m=>m>=1000?'$'+(m/1000).toFixed(2)+'B':'$'+Math.round(m)+'M';
 const bdFmt=b=>b<1?'$'+Math.round(b*1000)+'K':b<10?'$'+b.toFixed(1)+'M':'$'+Math.round(b)+'M';
-const st={view:'all-time',metric:'ww',adj:false,n:50,q:'',year:2026,cty:'us',tix:11.31,mkt:'ww',econ:'profits'};
+const st={view:'movies',look:'posters',gen:'all',dec:'all',sort:'i',shown:60,metric:'ww',adj:false,n:50,q:'',year:2026,cty:'us',tix:11.31,mkt:'ww',econ:'profits'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('bol')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('bol',JSON.stringify({metric:st.metric,adj:st.adj,n:st.n,year:st.year,cty:st.cty,tix:st.tix,mkt:st.mkt,econ:st.econ}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('bol',JSON.stringify({look:st.look,metric:st.metric,adj:st.adj,n:st.n,year:st.year,cty:st.cty,tix:st.tix,mkt:st.mkt,econ:st.econ}))}catch(e){}};
 const val=(f,m)=>f[m]*(st.adj?adjF(f.y):1);
 
 /* Theme toggle (light/dark, persisted in localStorage) */
@@ -2201,74 +2303,200 @@ LEGS.forEach(r=>LEGS_MAP.set(r[0]+'|'+r[1],{op:r[2],fin:r[3],mult:r[3]/r[2]}));
 FRONT.forEach(r=>LEGS_MAP.set(r[0]+'|'+r[1],{op:r[2],fin:r[3],mult:r[3]/r[2]}));
 ADJ.forEach(r=>ADJ_MAP.set(r[0]+'|'+r[1],{adm:r[2],nom:r[3]}));
 
-function buildDetailHTML(t,y){
-  const key=t+'|'+y;
-  const f=F_MAP.get(key)||F_MAP.get(t);
-  const ex=window.BOL_EXTRA&&(window.BOL_EXTRA[key]||window.BOL_EXTRA[t]);
-  const bm=BUDGET_MAP.get(key);
-  const lm=LEGS_MAP.get(key);
-  const am=ADJ_MAP.get(key);
-  const stats=[];
-  const ww=f?f.ww:(bm?bm.ww:(ex&&ex.b?ex.b:0));
-  if(ww){
-    stats.push(['Worldwide',money(ww)+(f&&f.est?' ~':'')]);
-    if(CPI[y])stats.push(['In 2025 dollars',money(ww*adjF(y))]);
-  }
-  if(f&&f.dom>0){
-    const dp=Math.round(f.dom/f.ww*100);
-    stats.push(['US & Canada',`${money(f.dom)} (${dp}%)`]);
-    stats.push(['International',`${money(f.intl)} (${100-dp}%)`]);
-  }
-  const ar=ALL_RANK.get(key), yr=YEAR_RANK.get(key);
-  if(ar)stats.push(['All-time rank',`#${ar} worldwide`]);
-  if(yr)stats.push([`${y} rank`,`#${yr} of ${y}`]);
-  const bud=bm?bm.b:(ex&&ex.c?ex.c:0);
-  if(bud){
-    stats.push(['Prod. budget',bdFmt(bud)]);
-    if(ww)stats.push(['Gross / budget',`${(ww/bud).toFixed(1)}×`]);
-  }
-  if(lm)stats.push(['Domestic legs',`${lm.mult.toFixed(1)}× (${money(lm.op)} → ${money(lm.fin)})`]);
-  if(am)stats.push(['Est. US tickets',`${am.adm}M (${money(am.adm*(st.tix>0?st.tix:11.31))} today)`]);
-  if(ex&&ex.i)stats.push(['IMDb rating',`${ex.i.toFixed(1)} / 10`]);
-  if(ex&&ex.r)stats.push(['Runtime',`${Math.floor(ex.r/60)}h ${ex.r%60}m`]);
-  const q=filmQ(t,y);
-  const foot=q?`<div class="detail-foot"><a target="_blank" rel="noopener" href="https://zachzc3.github.io/movie-map/#${q}">Explore ${esc(t)} on Movie Map &amp; Degrees ↗</a></div>`:'';
-  return `<div class="detail-card">${stats.map(([k,v])=>`<div class="detail-stat">${esc(k)}<b>${esc(v)}</b></div>`).join('')}${foot}</div>`;
-}
-function wireBoardExpand(ol){
-  const toggle=li=>{
-    if(!li||!li.classList.contains('can-expand'))return;
-    const next=li.nextElementSibling;
-    const open=next&&next.classList.contains('detail-row');
-    ol.querySelectorAll('.detail-row').forEach(d=>d.remove());
-    ol.querySelectorAll('.row.is-open').forEach(r=>{r.classList.remove('is-open');r.setAttribute('aria-expanded','false')});
-    if(!open){
-      const d=document.createElement('li');
-      d.className='detail-row';
-      d.innerHTML=buildDetailHTML(li.dataset.ft,Number(li.dataset.fy));
-      li.after(d);
-      li.classList.add('is-open');
-      li.setAttribute('aria-expanded','true');
-    }
+/* ---------- film library: every film on the site, one record each ---------- */
+/* films.js holds FILM_ART = {b: image base, f: {"Title|year": [Wikidata id, Wikipedia title, poster address or path, directors, genre keys, 1 if the poster is landscape, leading cast]}} */
+const ART=window.FILM_ART||{b:'',f:{}};
+const GENRES={all:'All genres',action:'Action',adventure:'Adventure',animation:'Animation',comedy:'Comedy',crime:'Crime & thriller',drama:'Drama',family:'Family',fantasy:'Fantasy',horror:'Horror',musical:'Music & musicals',romance:'Romance',scifi:'Sci-fi',super:'Superhero',war:'War & history',xmas:'Christmas',oscars:'Oscar winners'};
+const LIB=[], BY_KEY=new Map(), BY_SLUG=new Map();
+{
+  const byId=new Map();
+  const add=(t,y,src)=>{
+    const key=t+'|'+y;let f=BY_KEY.get(key);
+    const a=ART.f[key]||[], id=a[0]||key;
+    if(!f)f=byId.get(id);
+    if(!f){f={t:t.replace(/ \(\d{4}\)$/,''),y,keys:[],src:new Set(),w:a[1]||'',img:a[2]?ART.url(a[2]):'',dir:a[3]||[],g:new Set(a[4]||[]),wide:!!a[5],cast:a[6]||[],ww:0,i:0,r:0};byId.set(id,f);LIB.push(f)}
+    if(!f.keys.includes(key))f.keys.push(key);
+    f.src.add(src);BY_KEY.set(key,f);return f;
   };
-  ol.addEventListener('click',e=>{if(e.target.closest('a'))return;toggle(e.target.closest('li.row.can-expand'))});
-  ol.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const li=e.target.closest('li.row.can-expand');if(li&&!e.target.closest('a')){e.preventDefault();toggle(li)}}});
+  const G=window.BOL_GAME||{F:[],THS:{}};
+  const TG={kids:'family',anim:'animation',horror:'horror',action:'action',super:'super',xmas:'xmas',oscars:'oscars'};
+  G.F.forEach(x=>{const f=add(x.t,x.y,'game');f.i=x.i||0;f.r=x.r||0;f.ww=x.b||0;for(const k in TG){if(!G.THS[k])continue;if(G.THS[k].has(x.t))f.g.add(TG[k]);else if(['horror','super','xmas'].includes(k))f.g.delete(TG[k])}}); /* the hand-made sets beat Wikidata's loose genres */
+  F.forEach(x=>{const f=add(x.t,x.y,'F');f.t=x.t;f.ww=x.ww;f.est=x.est});
+  for(const k in MK)(MK[k].rows||[]).forEach(r=>add(r.t,r.y,k));
+  ADJ.forEach(r=>add(r[0],r[1],'adj'));
+  [PROFITS,ROI,BOMBS].forEach(s=>s.forEach(r=>{const f=add(r[0],r[1],'econ');if(!f.ww)f.ww=r[2]}));
+  [LEGS,FRONT].forEach(s=>s.forEach(r=>add(r[0],r[1],'econ')));
+  C.forEach(c=>c.rows.forEach(r=>add(r[0],r[1],c.id)));
+  const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  LIB.forEach((f,n)=>{f.n=n;let s=slug(f.t)+'-'+f.y;if(BY_SLUG.has(s))s+='-'+n;f.slug=s;BY_SLUG.set(s,f);f.find=(f.keys.join(' ')+' '+f.dir.join(' ')+' '+f.cast.join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()});
+}
+const hue=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
+/* a poster, or the title set on a coloured card when there is no poster */
+function posterHTML(f,eager){
+  const h=hue(f.t),a=h%360,b=(a+24+(h>>9)%40)%360;
+  return `<span class="pst${f.wide?' wide':''}" aria-hidden="true" style="--c1:hsl(${a} 46% 32%);--c2:hsl(${b} 54% 12%)"><span class="pt">${esc(f.t)}</span>${f.img?`${f.wide?`<span class="pbg" style="background-image:url('${esc(f.img)}')"></span>`:''}<img src="${esc(f.img)}" alt="" decoding="async"${eager?'':' loading="lazy"'}>`:''}</span>`;
+}
+const pst=(t,y)=>posterHTML(BY_KEY.get(t+'|'+y)||{t});
+document.addEventListener('error',e=>{if(e.target.matches&&e.target.matches('.pst img')){
+  /* Wikimedia turns requests away when many posters load at once: try twice more, then show the title card */
+  const im=e.target,n=+im.dataset.try||0;
+  if(n<2){im.dataset.try=n+1;im.style.visibility='hidden';setTimeout(()=>{const u=im.src;im.addEventListener('load',()=>{im.style.visibility=''},{once:true});im.removeAttribute('src');im.src=u},(n?9000:2500)+Math.random()*2500)}
+  else{im.parentNode.classList.remove('wide');im.remove()}
+}},true);
+const rtm=r=>`${Math.floor(r/60)}h ${r%60}m`;
+const card=(f,sub,n)=>`<button type="button" class="mv-card" data-film="${f.n}">${n?`<span class="n" aria-hidden="true">${n}</span>`:''}${posterHTML(f)}<b>${esc(f.t)}</b><small>${esc(sub)}</small></button>`;
+const subOf=f=>f.y+(f.i?` · ★ ${f.i.toFixed(1)}`:'');
+
+/* ---------- film summaries from Wikipedia, fetched only when a film is opened ---------- */
+const SUM=new Map();
+function summary(f){
+  if(!f.w)return Promise.resolve('');
+  if(!SUM.has(f))SUM.set(f,fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exsentences=4&titles='+encodeURIComponent(f.w))
+    .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>((j.query.pages[0]||{}).extract||'').replace(/\s+/g,' ').trim()).catch(()=>{SUM.delete(f);return ''}));
+  return SUM.get(f);
+}
+const byline=f=>[f.dir.length?'Directed by '+f.dir.join(' and ')+'.':'',f.cast.length?'Starring '+f.cast.join(', ')+'.':'',[...f.g].filter(k=>k!=='oscars').slice(0,3).map(k=>GENRES[k]).join(', ')].filter(Boolean).join(' ');
+
+/* ---------- Movies: featured film and shelves ---------- */
+const byI=(a,b)=>b.i-a.i||b.ww-a.ww, byWW=(a,b)=>b.ww-a.ww, byNew=(a,b)=>b.y-a.y||b.ww-a.ww||b.i-a.i;
+const HEROES=LIB.filter(f=>f.img&&!f.wide&&f.i>=7.8&&f.ww>=150);
+let heroFilm=null, shelvesDone=false;
+function renderHero(){
+  if(!heroFilm)heroFilm=HEROES[hue(new Date().toDateString())%HEROES.length]||LIB[0];
+  const f=heroFilm;
+  $('#hero').innerHTML=`${f.img?`<div class="hero-bg" style="background-image:url('${esc(f.img)}')"></div>`:''}${posterHTML(f,true)}<div class="hero-body"><div class="hero-hd"><p class="meta">${esc([f.y,f.r?rtm(f.r):'',f.i?`★ ${f.i.toFixed(1)} on IMDb`:''].filter(Boolean).join(' · '))}</p><h2>${esc(f.t)}</h2></div><div class="hero-ft"><p class="sum" id="heroSum">${esc(byline(f))}</p><div class="acts"><button type="button" class="pbtn pri" data-film="${f.n}">More about it</button><button type="button" class="pbtn" id="heroNext">Show me another</button></div></div></div>`;
+  $('#heroNext').onclick=()=>{let n;do n=HEROES[Math.floor(Math.random()*HEROES.length)];while(n===heroFilm&&HEROES.length>1);heroFilm=n;renderHero();$('#heroNext').focus({preventScroll:true})};
+  summary(f).then(s=>{if(s&&heroFilm===f&&$('#heroSum'))$('#heroSum').textContent=clip(s,300)});
+}
+const clip=(s,n)=>{if(s.length<=n)return s;const c=s.slice(0,n),p=c.lastIndexOf('. ');return p>n*.5?c.slice(0,p+1):c.slice(0,c.lastIndexOf(' '))+'…'};
+function shelf(title,list,go,sub,top){
+  if(list.length<4)return '';
+  const href=go&&(go.hash||'#all-movies'+(go.gen?'/'+go.gen:''));
+  return `<section class="shelf"><div class="shelf-hd"><div><h3>${esc(title)}</h3>${go?`<a href="${href}"${go.hash?'':` data-go="${esc(JSON.stringify(go))}"`}>See all →</a>`:''}</div><div class="nav"><button type="button" data-sc="-1" aria-label="${esc(title)}: scroll back">‹</button><button type="button" data-sc="1" aria-label="${esc(title)}: scroll forward">›</button></div></div><div class="rowx${top?' top10':''}">${list.map((f,i)=>card(f,(sub||subOf)(f),top?i+1:0)).join('')}</div></section>`;
+}
+function renderMovies(){
+  renderHero();
+  if(shelvesDone)return;shelvesDone=true;
+  const top=(fn,cmp,n=20)=>LIB.filter(fn).sort(cmp).slice(0,n), from=k=>f=>f.src.has(k)&&!f.src.has('game')&&!f.src.has('F'), gross=f=>`${f.y} · ${money(f.ww)}`;
+  const gen=(k,...not)=>shelf(GENRES[k],top(f=>f.g.has(k)&&f.i>=6.5&&!not.some(n=>f.g.has(n)),byWW),{gen:k});
+  const latest=LIB.reduce((m,f)=>Math.max(m,f.y),0);
+  $('#shelves').innerHTML=[
+    shelf('Top 10 on IMDb',top(f=>f.i,byI,10),{sort:'i'},null,true),
+    shelf('New in '+latest,top(f=>f.y===latest&&f.ww,byWW),{sort:'new'}),
+    shelf('Best Picture and Best Animated Feature winners',top(f=>f.g.has('oscars'),byNew,40),{gen:'oscars',sort:'new'}),
+    shelf('Biggest at the box office',top(f=>f.ww,byWW),{hash:'#all-time'},gross),
+    gen('scifi','super'),gen('comedy','animation','action','super','scifi','fantasy'),gen('animation'),gen('horror'),gen('crime','super','scifi','fantasy','animation'),gen('romance','animation','fantasy','action','super'),gen('super'),
+    shelf('Hidden gems: loved, but few bought a ticket',top(f=>f.i>=8&&f.ww&&f.ww<40&&f.y>=1970,byI),null,gross),
+    shelf('The 1990s',top(f=>f.y>=1990&&f.y<2000&&f.i,byI),{dec:'1990',sort:'i'}),
+    shelf('Classics before 1970',top(f=>f.y<1970&&f.i,byI),{dec:'old',sort:'i'}),
+    shelf('Hits from South Korea',top(from('kr'),byNew,24),null,f=>String(f.y)),
+    shelf('Hits from India',top(from('in'),byNew,24),null,f=>String(f.y)),
+    shelf('Hits from Japan',top(from('jp'),byNew,24),null,f=>String(f.y))
+  ].join('');
+}
+
+/* ---------- All movies: one wall, filtered ---------- */
+const DECS=[['all','Any'],['2020','2020s'],['2010','2010s'],['2000','2000s'],['1990','1990s'],['1980','1980s'],['1970','1970s'],['old','Before 1970']];
+$('#amDec').innerHTML=DECS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('');
+$('#amGen').innerHTML=Object.entries(GENRES).map(([k,v])=>`<button type="button" data-g="${k}">${esc(v)}</button>`).join('');
+function renderWall(){
+  const q=(st.q2||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const list=LIB.filter(f=>(st.gen==='all'||f.g.has(st.gen))&&(st.dec==='all'||(st.dec==='old'?f.y<1970:f.y>=+st.dec&&f.y<+st.dec+10))&&(!q||f.find.includes(q)));
+  const sorts={i:byI,new:byNew,old:(a,b)=>a.y-b.y||a.t.localeCompare(b.t),ww:byWW,az:(a,b)=>a.t.replace(/^(The|A|An) /,'').localeCompare(b.t.replace(/^(The|A|An) /,''))};
+  list.sort(sorts[st.sort]);
+  const d=DECS.find(x=>x[0]===st.dec);
+  $('#amTitle').textContent=q?`Results for “${st.q2.trim()}”`:(st.gen==='all'?'All movies':GENRES[st.gen])+(st.dec==='all'?'':st.dec==='old'?' before 1970':` of the ${d[1]}`);
+  $('#amNote').textContent=`${list.length.toLocaleString()} ${list.length===1?'film':'films'}.`+(st.sort==='i'&&list.some(f=>!f.i)?' Films without a rating here come last.':st.sort==='ww'&&list.some(f=>!f.ww)?' Films without a worldwide total here come last.':'');
+  document.querySelectorAll('#amGen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.gen));
+  $('#amDec').value=st.dec;$('#amSort').value=st.sort;
+  $('#amWall').innerHTML=list.length?list.slice(0,st.shown).map(f=>card(f,st.sort==='ww'&&f.ww?`${f.y} · ${money(f.ww)}`:subOf(f))).join(''):'<p class="empty">No films match. Try another title, or clear the genre and decade.</p>';
+  $('#amMore').hidden=list.length<=st.shown;
+}
+const openWall=o=>{st.view='all-movies';Object.assign(st,{gen:'all',dec:'all',sort:'i',q2:'',shown:60},o);$('#gq').value=st.q2;if(sheet.open)sheet.close();render();scrollTo(0,0)};
+$('#amGen').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.gen=b.dataset.g;st.shown=60;render()}});
+$('#amDec').addEventListener('change',e=>{st.dec=e.target.value;st.shown=60;render()});
+$('#amSort').addEventListener('change',e=>{st.sort=e.target.value;st.shown=60;render()});
+$('#amMore').addEventListener('click',()=>{const n=st.shown;st.shown+=60;renderWall();const c=$('#amWall').children[n];if(c)c.focus({preventScroll:true})});
+$('#gq').addEventListener('input',e=>{
+  st.q2=e.target.value;st.shown=60;
+  if(st.view!=='all-movies'){if(!st.q2.trim())return;Object.assign(st,{view:'all-movies',gen:'all',dec:'all',sort:'i'})}
+  render();
+});
+
+/* ---------- film sheet: the film first, its box office second ---------- */
+const sheet=$('#sheet');
+function boxOffice(f){
+  const hit=m=>{for(const k of f.keys)if(m.has(k))return m.get(k)};
+  const x=hit(F_MAP),bm=hit(BUDGET_MAP),lm=hit(LEGS_MAP),am=hit(ADJ_MAP),ar=hit(ALL_RANK),yr=hit(YEAR_RANK);
+  const ex=f.keys.map(k=>window.BOL_EXTRA&&window.BOL_EXTRA[k]).find(Boolean);
+  const out=[],ww=x?x.ww:f.ww,y=x?x.y:f.y;
+  if(ww){
+    out.push(['Worldwide',(x&&x.est?'~':'')+money(ww)]);
+    if(CPI[y]&&y!==2025)out.push(['In 2025 dollars',money(ww*adjF(y))]);
+  }
+  if(x&&x.dom>0){
+    const dp=Math.round(x.dom/x.ww*100);
+    out.push(['US & Canada',`${money(x.dom)} (${dp}%)`],['International',`${money(x.intl)} (${100-dp}%)`]);
+  }
+  if(ar)out.push(['All-time rank',`#${ar} worldwide`]);
+  if(yr)out.push([`${y} rank`,`#${yr}`]);
+  const bud=bm?bm.b:(ex&&ex.c?ex.c:0);
+  if(bud){out.push(['Budget',bdFmt(bud)]);if(ww)out.push(['Gross / budget',`${(ww/bud).toFixed(1)}×`])}
+  if(lm)out.push(['Domestic legs',`${lm.mult.toFixed(1)}× opening weekend`]);
+  if(am)out.push(['Est. US tickets',`${am.adm}M`]);
+  for(const k in MK){const m=MK[k],r=(m.rows||[]).find(r=>f.keys.includes(r.t+'|'+r.y));if(r)out.push([m.name+(m.sub==='tickets'?' tickets':''),(r.est?'~':'')+m.pre+r.v.toLocaleString('en-US',{minimumFractionDigits:m.dec,maximumFractionDigits:m.dec})+m.suf])}
+  return out;
+}
+function similar(f){
+  return LIB.filter(x=>x!==f&&x.img).map(x=>{
+    let s=x.dir.some(d=>f.dir.includes(d))?2.5:0;
+    const a=[...f.g].filter(k=>k!=='oscars'),sh=a.filter(k=>x.g.has(k)).length;
+    s+=sh?3*sh/(a.length+[...x.g].filter(k=>k!=='oscars').length-sh):0;
+    s-=Math.abs(x.y-f.y)/40;s+=x.i?(x.i-6)/6:0;return[s,x];
+  }).sort((a,b)=>b[0]-a[0]).slice(0,12).map(r=>r[1]);
+}
+function openFilm(f){
+  const q=f.keys.map(k=>filmQ(k.slice(0,k.lastIndexOf('|')),+k.slice(k.lastIndexOf('|')+1))).find(Boolean), bo=boxOffice(f), sim=f.g.size||f.dir.length?similar(f):[];
+  $('#shIn').innerHTML=`${posterHTML(f,true)}<div><h2 id="shT">${esc(f.t)}</h2><p class="meta">${esc([f.y,f.r?rtm(f.r):'',f.i?`★ ${f.i.toFixed(1)} on IMDb`:''].filter(Boolean).join(' · '))}${f.dir.length?'<br>Directed by '+esc(f.dir.join(' and ')):''}${f.cast.length?'<br>Starring '+esc(f.cast.join(', ')):''}</p>
+   ${f.g.size?`<div class="gtags">${[...f.g].filter(k=>GENRES[k]).map(k=>`<a href="#all-movies/${k}" data-go="${esc(JSON.stringify({gen:k}))}">${esc(GENRES[k])}</a>`).join('')}</div>`:''}
+   <p class="sum" id="shSum" hidden></p>
+   ${bo.length?`<h3>Box office</h3><dl class="bo">${bo.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
+   <div class="acts">${f.w?`<a class="pbtn" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(f.w.replace(/ /g,'_'))}">Wikipedia ↗</a>`:''}${q?`<a class="pbtn" target="_blank" rel="noopener" href="https://zachzc3.github.io/movie-map/#${q}">Movie Map ↗</a>`:''}</div></div>
+   ${sim.length?`<div class="more"><h3>More like this</h3><div class="rowx">${sim.map(x=>card(x,subOf(x))).join('')}</div></div>`:''}`;
+  sheet.dataset.n=f.n;
+  summary(f).then(s=>{const p=$('#shSum');if(s&&p&&sheet.dataset.n===String(f.n)){p.textContent=s;p.hidden=false}});
+  try{history.replaceState(null,'','#movie/'+f.slug)}catch{}
+  if(!sheet.open)sheet.showModal();
+  sheet.scrollTop=0;
+}
+$('#shX').addEventListener('click',()=>sheet.close());
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+sheet.addEventListener('close',()=>{if(location.hash.startsWith('#movie/'))try{history.replaceState(null,'',buildHash())}catch{}});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-film]');if(c){openFilm(LIB[+c.dataset.film]);return}
+  const s=e.target.closest('[data-sc]');if(s){const r=s.closest('.shelf').querySelector('.rowx');r.scrollBy({left:+s.dataset.sc*r.clientWidth*.85,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+  const g=e.target.closest('[data-go]');if(g&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openWall(JSON.parse(g.dataset.go))}
+});
+function wireBoard(ol){
+  const open=li=>{const f=li&&BY_KEY.get(li.dataset.ft+'|'+li.dataset.fy);if(f)openFilm(f)};
+  ol.addEventListener('click',e=>{if(!e.target.closest('a'))open(e.target.closest('li.can-expand'))});
+  ol.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('a')){const li=e.target.closest('li.can-expand');if(li){e.preventDefault();open(li)}}});
 }
 
 const ipct=f=>{const p=Math.round(f.intl/f.ww*100);return p===100&&f.dom>0?['over 99','under 1']:[p,100-p]};
 function filmRow(f,i,max,m,subOverride){
   const k=st.adj?adjF(f.y):1, est=f.est?'<span class="est" title="Estimate">~</span>':'';
-  const attrs=`class="row can-expand" tabindex="0" aria-expanded="false" data-ft="${esc(f.t)}" data-fy="${f.y}"`;
+  const attrs=`class="row can-expand" tabindex="0" data-ft="${esc(f.t)}" data-fy="${f.y}"`;
   if(m==='ishare'){
     const pct=ipct(f);
     const bar=`<b class="i" style="width:${f.intl/f.ww*100}%"></b><b class="d" style="width:${f.dom/f.ww*100}%"></b>`;
-    return `<li ${attrs}><span class="rk">${i+1}</span><span class="t">${esc(f.t)}<span class="t-chv" aria-hidden="true">▸</span>${mapLink(f.t,f.y)}<small>${f.y} · ${money(f.ww)} worldwide</small></span><span class="bar">${bar}</span><span class="v">${pct[0]}% intl<small>${pct[1]}% domestic</small></span></li>`;
+    return `<li ${attrs}><span class="rk">${i+1}</span>${pst(f.t,f.y)}<span class="t"><span class="tt">${esc(f.t)}</span>${mapLink(f.t,f.y)}<small>${f.y} · ${money(f.ww)} worldwide</small></span><span class="bar">${bar}</span><span class="v">${pct[0]}% intl<small>${pct[1]}% domestic</small></span></li>`;
   }
   const v=f[m]*k, hasSplit=f.dom>0&&f.intl>=0;
   const bar=m==='ww'?(hasSplit?`<b class="d" style="width:${f.dom*k/max*100}%"></b><b class="i" style="width:${f.intl*k/max*100}%"></b>`:`<b class="s" style="width:${v/max*100}%"></b>`):`<b class="${m==='dom'?'d':'i'}" style="width:${v/max*100}%"></b>`;
   const sub=m==='ww'&&hasSplit&&f.ww?`${Math.round(f.dom/f.ww*100)}% domestic`:(st.adj?'2025 dollars':'');
   const titleSub=subOverride!=null?subOverride:String(f.y);
-  return `<li ${attrs}><span class="rk">${i+1}</span><span class="t">${esc(f.t)}<span class="t-chv" aria-hidden="true">▸</span>${mapLink(f.t,f.y)}<small>${esc(titleSub)}</small></span><span class="bar">${bar}</span><span class="v">${est}${money(v)}<small>${sub}</small></span></li>`;
+  return `<li ${attrs}><span class="rk">${i+1}</span>${pst(f.t,f.y)}<span class="t"><span class="tt">${esc(f.t)}</span>${mapLink(f.t,f.y)}<small>${esc(titleSub)}</small></span><span class="bar">${bar}</span><span class="v">${est}${money(v)}<small>${sub}</small></span></li>`;
 }
 function renderAll(){
   const m=st.metric, q=st.q.trim().toLowerCase();
@@ -2279,7 +2507,7 @@ function renderAll(){
   const max=m==='ishare'?1:val(list[0],m);
   const names={ww:'worldwide',dom:'domestic',intl:'international',ishare:'international share'};
   $('#atTitle').textContent=m==='ishare'?`${list[0].t} earned ${ipct(list[0])[0]}% of its gross overseas`:`${list[0].t} leads all-time ${names[m]}${st.adj?' in today’s money':''}`;
-  $('#atNote').textContent=m==='ishare'?'Films with at least $200M worldwide and known domestic/international splits, ranked by share earned outside the US & Canada. Click any row for details.':st.adj?'Each lifetime total scaled by US consumer prices from release year to 2025. Click any row for details.':'Lifetime grosses in US dollars, including re-releases. Domestic means US and Canada. Click any row for details.';
+  $('#atNote').textContent=m==='ishare'?'Films with at least $200M worldwide and known domestic/international splits, ranked by share earned outside the US & Canada. Pick a film for details.':st.adj?'Each lifetime total scaled by US consumer prices from release year to 2025. Pick a film for details.':'Lifetime grosses in US dollars, including re-releases. Domestic means US and Canada. Pick a film for details.';
   const legParts=[];
   if(m==='ww'||m==='ishare'||m==='dom')legParts.push('<span><i style="background:var(--deep)"></i>Domestic (US &amp; Canada)</span>');
   if(m==='ww'||m==='ishare'||m==='intl')legParts.push('<span><i style="background:var(--intl)"></i>International</span>');
@@ -2348,13 +2576,13 @@ function renderYear(){
   }else{
     const t=mkTop(k,st.year),max=t[0].v;tot=t.reduce((s,r)=>s+r.v,0);hasEst=t.some(r=>r.est);
     $('#yrTitle').textContent=`${st.year} — ${t[0].t} won the year${where}`;
-    body=t.map((r,i)=>`<li class="row"><span class="rk">${i+1}</span><span class="t">${esc(r.t)}${mapLink(r.t,r.y)}<small>${Math.round(r.v/tot*100)}% of top 10</small></span><span class="bar"><b class="s" style="width:${r.v/max*100}%"></b></span><span class="v">${r.est?'<span class="est">~</span>':''}${fmt(r.v)}<small>${m.sub}</small></span></li>`).join('');
+    body=t.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r.t)}" data-fy="${r.y}"><span class="rk">${i+1}</span>${pst(r.t,r.y)}<span class="t"><span class="tt">${esc(r.t)}</span>${mapLink(r.t,r.y)}<small>${Math.round(r.v/tot*100)}% of top 10</small></span><span class="bar"><b class="s" style="width:${r.v/max*100}%"></b></span><span class="v">${r.est?'<span class="est">~</span>':''}${fmt(r.v)}<small>${m.sub}</small></span></li>`).join('');
   }
   const leg=[];
   if(ww)leg.push('<span><i style="background:var(--deep)"></i>Domestic (US &amp; Canada)</span>','<span><i style="background:var(--intl)"></i>International</span>');
   if(hasEst)leg.push('<span><span class="est">~</span> estimate or still in release</span>');
   $('#yLeg').hidden=!leg.length;$('#yLeg').innerHTML=leg.join('');
-  $('#yrBoard').innerHTML=body+`<li class="row"><span></span><span class="t">Top 10 combined</span><span></span><span class="v">${fmt(tot)}</span></li>`;
+  $('#yrBoard').innerHTML=body+`<li class="row sum"><span></span><span></span><span class="t">Top 10 combined</span><span></span><span class="v">${fmt(tot)}</span></li>`;
 }
 function renderCountry(){
   const c=C.find(c=>c.id===st.cty)||C[0];
@@ -2362,7 +2590,7 @@ function renderCountry(){
   $('#ctTitle').textContent=`${c.rows[0][0]} is ${c.name}’s all-time number one`;
   $('#ctNote').textContent=c.note+(c.rows.some(r=>r[3])?' Figures marked ~ are estimates.':'');
   const max=c.rows[0][2], fmt=v=>c.pre+v.toLocaleString('en-US',{minimumFractionDigits:c.dec||0,maximumFractionDigits:c.dec||0})+c.suf;
-  $('#ctBoard').innerHTML=c.rows.map((r,i)=>`<li class="row"><span class="rk">${i+1}</span><span class="t">${esc(r[0])}${mapLink(r[0],r[1])}<small>${r[1]}</small></span><span class="bar"><b class="s" style="width:${r[2]/max*100}%"></b></span><span class="v">${r[3]?'<span class="est">~</span>':''}${fmt(r[2])}<small>${c.unit==='admissions'?'tickets':''}</small></span></li>`).join('');
+  $('#ctBoard').innerHTML=c.rows.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span>${pst(r[0],r[1])}<span class="t"><span class="tt">${esc(r[0])}</span>${mapLink(r[0],r[1])}<small>${r[1]}</small></span><span class="bar"><b class="s" style="width:${r[2]/max*100}%"></b></span><span class="v">${r[3]?'<span class="est">~</span>':''}${fmt(r[2])}<small>${c.unit==='admissions'?'tickets':''}</small></span></li>`).join('');
 }
 function renderEcon(){
   const e=st.econ||'profits';
@@ -2370,39 +2598,42 @@ function renderEcon(){
   if(e==='profits'){
     const max=PROFITS[0][4];
     $('#ecTitle').textContent=`${PROFITS[0][0]} leads estimated theatrical profit`;
-    $('#ecNote').textContent='Estimated net = worldwide gross minus 2.2× production budget (a rough rule of thumb for theater splits + marketing). Click any row for details.';
+    $('#ecNote').textContent='Estimated net = worldwide gross minus 2.2× production budget (a rough rule of thumb for theater splits + marketing). Pick a film for details.';
     $('#ecLeg').innerHTML='<span><i style="background:var(--red)"></i>Estimated net above 2.2× budget</span>';
-    $('#ecBoard').innerHTML=PROFITS.map((r,i)=>`<li class="row can-expand" tabindex="0" aria-expanded="false" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span><span class="t">${esc(r[0])}<span class="t-chv" aria-hidden="true">▸</span>${r[5]?`<a class="map-lk" target="_blank" rel="noopener" href="https://zachzc3.github.io/movie-map/#${r[5]}">Map ↗</a>`:mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} on ${bdFmt(r[3])} budget</small></span><span class="bar"><b class="s" style="width:${r[4]/max*100}%"></b></span><span class="v">+${money(r[4])}<small>${(r[2]/r[3]).toFixed(1)}× budget</small></span></li>`).join('');
+    $('#ecBoard').innerHTML=PROFITS.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span>${pst(r[0],r[1])}<span class="t"><span class="tt">${esc(r[0])}</span>${r[5]?`<a class="map-lk" target="_blank" rel="noopener" href="https://zachzc3.github.io/movie-map/#${r[5]}">Map ↗</a>`:mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} on ${bdFmt(r[3])} budget</small></span><span class="bar"><b class="s" style="width:${r[4]/max*100}%"></b></span><span class="v">+${money(r[4])}<small>${(r[2]/r[3]).toFixed(1)}× budget</small></span></li>`).join('');
   }else if(e==='roi'){
     const rows=[...ROI].map(r=>[...r,r[2]/r[3]]).sort((a,b)=>b[4]-a[4]), max=Math.log10(rows[0][4]);
     $('#ecTitle').textContent='Micro-budget hits with the biggest return on investment';
-    $('#ecNote').textContent='Worldwide gross divided by production budget. Bars use a log scale so 25× hits stay readable next to 4,000× legends. Click any row for details.';
+    $('#ecNote').textContent='Worldwide gross divided by production budget. Bars use a log scale so 25× hits stay readable next to 4,000× legends. Pick a film for details.';
     $('#ecLeg').innerHTML='<span><i style="background:var(--red)"></i>Return multiple (log scale)</span>';
-    $('#ecBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" aria-expanded="false" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span><span class="t">${esc(r[0])}<span class="t-chv" aria-hidden="true">▸</span>${mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} on ${bdFmt(r[3])} budget</small></span><span class="bar"><b class="s" style="width:${Math.log10(r[4])/max*100}%"></b></span><span class="v">${Math.round(r[4]).toLocaleString()}×<small>return</small></span></li>`).join('');
+    $('#ecBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span>${pst(r[0],r[1])}<span class="t"><span class="tt">${esc(r[0])}</span>${mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} on ${bdFmt(r[3])} budget</small></span><span class="bar"><b class="s" style="width:${Math.log10(r[4])/max*100}%"></b></span><span class="v">${Math.round(r[4]).toLocaleString()}×<small>return</small></span></li>`).join('');
   }else if(e==='bombs'){
     const rows=[...BOMBS].map(r=>[...r,Math.round(r[3]*2.5-r[2])]).sort((a,b)=>b[4]-a[4]), max=rows[0][3];
     $('#ecTitle').textContent='The biggest big-budget box-office bombs';
-    $('#ecNote').textContent='Ranked by shortfall below the ~2.5× production budget break-even rule. Bar shows production budget; gold marker shows worldwide gross recovered. Click any row for details.';
+    $('#ecNote').textContent='Ranked by shortfall below the ~2.5× production budget break-even rule. Bar shows production budget; gold marker shows worldwide gross recovered. Pick a film for details.';
     $('#ecLeg').innerHTML='<span><i style="background:var(--deep)"></i>Production budget</span><span><i style="background:var(--gold)"></i>Worldwide gross</span>';
-    $('#ecBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" aria-expanded="false" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span><span class="t">${esc(r[0])}<span class="t-chv" aria-hidden="true">▸</span>${mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} gross on ${bdFmt(r[3])} budget</small></span><span class="bar" style="position:relative"><b class="d" style="width:${r[3]/max*100}%"></b><i style="position:absolute;left:calc(${Math.min(r[2]/max*100,100)}% - 2px);top:-3px;bottom:-3px;width:4px;background:var(--gold);border-radius:2px"></i></span><span class="v">${Math.round(r[2]/r[3]*100)}%<small>of budget</small></span></li>`).join('');
+    $('#ecBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span>${pst(r[0],r[1])}<span class="t"><span class="tt">${esc(r[0])}</span>${mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} gross on ${bdFmt(r[3])} budget</small></span><span class="bar" style="position:relative"><b class="d" style="width:${r[3]/max*100}%"></b><i style="position:absolute;left:calc(${Math.min(r[2]/max*100,100)}% - 2px);top:-3px;bottom:-3px;width:4px;background:var(--gold);border-radius:2px"></i></span><span class="v">${Math.round(r[2]/r[3]*100)}%<small>of budget</small></span></li>`).join('');
   }else{
     const isFront=e==='front', src=isFront?FRONT:LEGS;
     const rows=src.map(r=>[...r,r[3]/r[2]]).sort((a,b)=>isFront?a[4]-b[4]:b[4]-a[4]), max=Math.max(...rows.map(r=>r[4]));
     $('#ecTitle').textContent=isFront?'Most front-loaded wide releases':'Best box-office legs (opening weekend multipliers)';
-    $('#ecNote').textContent=isFront?'US & Canada: huge fan opening weekends that faded quickly (final domestic ÷ opening weekend). Click any row for details.':'US & Canada: word-of-mouth hits that multiplied their opening weekend many times over (final domestic ÷ opening weekend). Click any row for details.';
+    $('#ecNote').textContent=isFront?'US & Canada: huge fan opening weekends that faded quickly (final domestic ÷ opening weekend). Pick a film for details.':'US & Canada: word-of-mouth hits that multiplied their opening weekend many times over (final domestic ÷ opening weekend). Pick a film for details.';
     $('#ecLeg').innerHTML='<span><i style="background:var(--red)"></i>Domestic multiplier (Final ÷ Opening)</span>';
-    $('#ecBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" aria-expanded="false" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span><span class="t">${esc(r[0])}<span class="t-chv" aria-hidden="true">▸</span>${mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} opening → ${money(r[3])} final</small></span><span class="bar"><b class="s" style="width:${r[4]/max*100}%"></b></span><span class="v">${r[4].toFixed(1)}×<small>multiplier</small></span></li>`).join('');
+    $('#ecBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r[0])}" data-fy="${r[1]}"><span class="rk">${i+1}</span>${pst(r[0],r[1])}<span class="t"><span class="tt">${esc(r[0])}</span>${mapLink(r[0],r[1])}<small>${r[1]} · ${money(r[2])} opening → ${money(r[3])} final</small></span><span class="bar"><b class="s" style="width:${r[4]/max*100}%"></b></span><span class="v">${r[4].toFixed(1)}×<small>multiplier</small></span></li>`).join('');
   }
 }
 function renderAdj(){
   const p=st.tix>0?st.tix:11.31, rows=ADJ.map(a=>({t:a[0],y:a[1],adm:a[2],nom:a[3],adj:a[2]*p})).sort((a,b)=>b.adj-a.adj), max=rows[0].adj;
-  $('#adjBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" aria-expanded="false" data-ft="${esc(r.t)}" data-fy="${r.y}"><span class="rk">${i+1}</span><span class="t">${esc(r.t)}<span class="t-chv" aria-hidden="true">▸</span>${mapLink(r.t,r.y)}<small>${r.y} · ${r.adm}M tickets</small></span><span class="bar" style="position:relative"><b class="s" style="width:${r.adj/max*100}%"></b><i style="position:absolute;left:calc(${Math.min(r.nom/max*100,100)}% - 2px);top:-3px;bottom:-3px;width:4px;background:var(--gold);border-radius:2px"></i></span><span class="v">${money(r.adj)}<small>${money(r.nom)} nominal</small></span></li>`).join('');
+  $('#adjBoard').innerHTML=rows.map((r,i)=>`<li class="row can-expand" tabindex="0" data-ft="${esc(r.t)}" data-fy="${r.y}"><span class="rk">${i+1}</span>${pst(r.t,r.y)}<span class="t"><span class="tt">${esc(r.t)}</span>${mapLink(r.t,r.y)}<small>${r.y} · ${r.adm}M tickets</small></span><span class="bar" style="position:relative"><b class="s" style="width:${r.adj/max*100}%"></b><i style="position:absolute;left:calc(${Math.min(r.nom/max*100,100)}% - 2px);top:-3px;bottom:-3px;width:4px;background:var(--gold);border-radius:2px"></i></span><span class="v">${money(r.adj)}<small>${money(r.nom)} nominal</small></span></li>`).join('');
 }
 function syncSeg(){
+  document.querySelectorAll('.lookSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.look));
+  document.querySelectorAll('.board').forEach(b=>b.classList.toggle('posters',st.look==='posters'));
   document.querySelectorAll('#atMetric button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.metric));
   document.querySelectorAll('.adjSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='1')===st.adj));
 }
 function buildHash(){
+  if(st.view==='all-movies')return st.gen==='all'?'#all-movies':'#all-movies/'+st.gen;
   if(st.view==='all-time')return st.metric==='ww'?'#all-time':'#all-time/'+st.metric;
   if(st.view==='by-year')return st.mkt==='ww'?'#by-year/'+st.year:`#by-year/${st.mkt}/${st.year}`;
   if(st.view==='by-country')return '#by-country/'+st.cty;
@@ -2420,21 +2651,28 @@ function render(noHash){
   syncSeg();
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+st.view);
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===st.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  ({'all-time':renderAll,'by-year':renderYear,'by-country':renderCountry,'adjusted':renderAdj,'economics':renderEcon,'higher-or-lower':()=>window.HOL&&window.HOL.open(st.ch,st.holMode)})[st.view]();
+  {const n=$('nav'),c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.offsetLeft-40;
+  const g=$('#amGen'),b=st.view==='all-movies'&&g.querySelector(`[data-g="${st.gen}"]`);if(b&&g.scrollWidth>g.clientWidth)g.scrollLeft=b.offsetLeft-g.offsetLeft-40}
+  ({movies:renderMovies,'all-movies':renderWall,'all-time':renderAll,'by-year':renderYear,'by-country':renderCountry,'adjusted':renderAdj,'economics':renderEcon,'higher-or-lower':()=>window.HOL&&window.HOL.open(st.ch,st.holMode)})[st.view]();
   const hadCh=!!st.ch;
   st.ch=null;st.holMode=null;
   if(!noHash&&!hadCh)syncHash();
   save();
 }
-['#atBoard','#yrBoard','#ecBoard','#adjBoard'].forEach(sel=>wireBoardExpand($(sel)));
+['#atBoard','#yrBoard','#ctBoard','#ecBoard','#adjBoard'].forEach(sel=>wireBoard($(sel)));
+document.querySelectorAll('.lookSeg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.look=b.dataset.l;syncSeg();save()}}));
 $('#ySel').innerHTML=YEARS.slice().reverse().map(y=>`<option>${y}</option>`).join('');
 $('#atN').value=String(st.n);$('#tix').value=st.tix;
+let routed=false;
 const route=()=>{
   const h=location.hash.slice(1);
   const ch=h.match(/^ch-([dg])-([a-z0-9]+)$/i);
   if(ch){st.view='higher-or-lower';st.ch={kind:ch[1].toLowerCase(),seed:ch[2]};render(true);return}
-  const parts=h.split('/').filter(Boolean), v=parts[0]||'all-time';
-  if(['all-time','by-year','by-country','adjusted','economics','higher-or-lower'].includes(v)){
+  const parts=h.split('/').filter(Boolean), v=parts[0]||'movies';
+  if(v==='movie'){const f=BY_SLUG.get(parts[1]);if(f){if(!routed)render(true);routed=true;openFilm(f);return}}
+  if(sheet.open)sheet.close();routed=true;
+  if(v==='all-movies'){st.view=v;st.gen=GENRES[parts[1]]?parts[1]:'all';st.dec='all';st.sort='i';st.q2='';$('#gq').value='';st.shown=60}
+  else if(['movies','all-time','by-year','by-country','adjusted','economics','higher-or-lower'].includes(v)){
     st.view=v;
     if(v==='all-time'&&['ww','dom','intl','ishare'].includes(parts[1]))st.metric=parts[1];
     else if(v==='by-year'){
@@ -2443,7 +2681,7 @@ const route=()=>{
     }else if(v==='by-country'&&parts[1]&&C.some(x=>x.id===parts[1]))st.cty=parts[1];
     else if(v==='economics'&&['profits','roi','bombs','legs','front'].includes(parts[1]))st.econ=parts[1];
     else if(v==='higher-or-lower'&&parts[1])st.holMode=parts[1];
-  }else st.view='all-time';
+  }else st.view='movies';
   render(true);
 };
 window.addEventListener('hashchange',route);
@@ -2471,7 +2709,7 @@ $('#tix').addEventListener('blur',e=>{
   else if(raw<1||raw>40){st.tix=Math.max(1,Math.min(40,raw));e.target.value=String(st.tix);}
   $('#tixHint').textContent='';renderAdj();save();
 });
-document.addEventListener('keydown',e=>{if(st.view!=='by-year'||e.target.matches('input,select'))return;if(e.key==='ArrowLeft')$('#yPrev').click();if(e.key==='ArrowRight')$('#yNext').click()});
+document.addEventListener('keydown',e=>{if(st.view!=='by-year'||sheet.open||e.target.matches('input,select'))return;if(e.key==='ArrowLeft')$('#yPrev').click();if(e.key==='ArrowRight')$('#yNext').click()});
 route();
 }
 </script>
