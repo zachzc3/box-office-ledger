@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Box Office Ledger</title>
+<title>Movies</title>
 <meta name="claude:search" content="A movie site with posters for about 2,000 films. Browse shelves of top-rated, new and genre films, filter every film by genre and decade, and open any film for its story, director, rating and box office. Box office charts cover all time, every year from 1980 to 2026, major countries, inflation-adjusted totals and budgets. Also has a Higher or Lower game. It looks like a cinema: a red curtain band over walls of movie posters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -176,7 +176,7 @@ button:focus-visible .pst,.posters .row:focus-visible .pst{outline:3px solid var
 @media(prefers-reduced-motion:reduce){.mv-card,.posters .row .pst,.posters .rk{transition:none}}
 footer{background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 footer p{margin:0 0 8px;max-width:80ch}
-/* Higher or Lower: two one-sheet posters under the Ledger's red band */
+/* Higher or Lower: two one-sheet posters under the red band */
 .hl{--good:light-dark(#16804a,#36d78f);--bad:light-dark(#c8102e,#ff6b6b)}
 .hl-modes,.hl .cats{display:flex;flex-wrap:wrap;gap:8px}
 .hl .cats{gap:6px}
@@ -293,10 +293,10 @@ footer p{margin:0 0 8px;max-width:80ch}
 <meta name="description" content="A movie browser and box office tracker: posters for about 2,000 films, top rated, by genre and by decade, plus all-time charts, the top 10 of every year, country charts and a Higher or Lower game.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232340c4'/><text x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='800' text-anchor='middle' fill='%23fff'>Bo</text></svg>">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Box Office Ledger">
+<meta property="og:title" content="Movies">
 <meta property="og:description" content="A movie browser and box office tracker: posters for about 2,000 films, top rated, by genre and by decade, plus all-time charts, the top 10 of every year, country charts and a Higher or Lower game.">
-<meta property="og:url" content="https://zachzc3.github.io/box-office-ledger/">
-<meta property="og:image" content="https://zachzc3.github.io/box-office-ledger/og.jpg">
+<meta property="og:url" content="https://zachzc3.github.io/movies/">
+<meta property="og:image" content="https://zachzc3.github.io/movies/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -308,13 +308,13 @@ footer p{margin:0 0 8px;max-width:80ch}
     <div class="top">
       <div>
         <div class="top-links"><a href="https://zachzc3.github.io/">← All projects</a><a href="https://zachzc3.github.io/movie-map/" target="_blank" rel="noopener">Movie Map &amp; Degrees ↗</a><input class="gs" id="gq" type="search" placeholder="Film, director or actor" aria-label="Search films, directors or actors" autocomplete="off"><button type="button" class="theme-btn" id="themeToggle" aria-pressed="false">☾ Lights down</button></div>
-        <h1>Box Office <span>Ledger</span></h1>
+        <h1><span>Movies</span></h1>
         <p class="lede">About 2,000 films, from the best rated to the newest, by genre and by decade. Then the money: all-time and yearly box office, every major market, budgets, bombs and a few games.</p>
       </div>
     </div>
     <div class="bulbs" aria-hidden="true"></div>
     <nav aria-label="Views">
-      <a href="#movies" data-v="movies">Movies</a>
+      <a href="#movies" data-v="movies">Browse</a>
       <a href="#all-movies" data-v="all-movies">All movies</a>
       <a href="#all-time" data-v="all-time">All-time box office</a>
       <a href="#by-year" data-v="by-year">By year</a>

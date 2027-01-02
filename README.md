@@ -1,10 +1,12 @@
-# Box Office Ledger
+# Movies
+
+Live at https://zachzc3.github.io/movies/ (formerly Box Office Ledger).
 
 Movies first, box office second: a wall of film posters with the money behind them. No build step, no dependencies: open `index.html` in a browser.
 
 ## Views
 
-- **Movies** – the front page: a featured film that changes daily, then poster shelves (top rated, new, Oscar winners, genres, decades, hits from South Korea, India and Japan).
+- **Browse** – the front page: a featured film that changes daily, then poster shelves (top rated, new, Oscar winners, genres, decades, hits from South Korea, India and Japan).
 - **All movies** – every film on the site on one wall, filtered by genre and decade and sorted by IMDb rating, year, box office or title. The search box in the header covers titles, directors and leading actors.
 - **Film sheet** – pick any film anywhere for its poster, story, director, cast, genres, box office and similar films. Each has its own link (`#movie/inception-2010`).
 - The box office views below show posters by default; **Chart** switches back to the long bars.
